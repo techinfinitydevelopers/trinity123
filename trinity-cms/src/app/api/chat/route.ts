@@ -5,6 +5,7 @@ import { getSetting } from "@/lib/settings-server";
 import { rateLimit, clientIp } from "@/lib/chat";
 import { matchKnowledgeBase, isNonEnglish, getMatchCorpus } from "@/lib/chat-match";
 import { aiAnswer, aiConfigured } from "@/lib/chat-ai"; // AI-FALLBACK
+import { smallTalk } from "@/lib/chat-smalltalk";
 
 const ENGLISH_ONLY_MESSAGE = "This assistant answers in English only — could you please ask your question in English?";
 
@@ -81,6 +82,15 @@ export async function POST(req: Request) {
           await stream_text(ENGLISH_ONLY_MESSAGE);
           send({ t: "done" });
           await db.chatMessage.create({ data: { sessionId, role: "assistant", content: ENGLISH_ONLY_MESSAGE } });
+          return;
+        }
+
+        /* "hi", "hellow", "thanks", "bye": a short friendly reply, not an unmatched question. */
+        const talk = smallTalk(message, cfg.name);
+        if (talk) {
+          await stream_text(talk);
+          send({ t: "done" });
+          await db.chatMessage.create({ data: { sessionId, role: "assistant", content: talk } });
           return;
         }
 
