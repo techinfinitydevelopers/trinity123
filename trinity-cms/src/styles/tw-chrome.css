@@ -636,3 +636,7 @@ html body .tw .v2{background-image:url(/_next/image?url=https%3A%2F%2Fimages.uns
 /* Mobile: the Student-life photo card was pinned right under the floating header, so its top edge was hidden behind the header glass (client phone report). Push the stack down past the header and trade the height back from the card, the gap and the text offset. */
 @media(max-width:860px){html body .tw #life .lwrap{padding-top:96px;gap:40px;align-self:flex-start}html body .tw #life .deck{width:min(46vw,26vh);max-width:210px}html body .tw #life .lbeats{margin-top:16px}}
 @media(max-width:860px) and (max-height:720px){html body .tw #life .lwrap{gap:28px}html body .tw #life .lbeats{margin-top:8px}html body .tw #life .lnote{display:none}}
+
+/* Mobile, country picked: the destination card sits lower so the globe above it can be bigger (matches phoneBand() in engine.ts). */
+@media(max-width:760px){html body .tw.picked #panel{top:47%!important}html body .tw.picked #cname{top:calc(44% - 44px)!important}}
+@media(max-width:760px) and (max-height:799px){html body .tw.picked #panel{top:40%!important}html body .tw.picked #cname{top:calc(37% - 44px)!important}}

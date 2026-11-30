@@ -417,7 +417,9 @@ const phone=()=>innerWidth<760;
 const wideFov=()=>{const a=asp(),fs=a<1?Math.min(1.9,Math.pow(1/a,.7)):1;return Math.min(78,36*fs)};
 function phoneBand(){
   const Hc=renderer.domElement.clientHeight||innerHeight;
-  const head=innerHeight<800?.30-12/Hc:.37,top=10/Hc,bot=head-22/Hc;
+  /* Perf/UX (local tweak to the drop-in, re-apply after an update): once a country is picked the panel holds only the small destination card, so it can sit lower (tw-chrome.css moves it to match) and the globe grows to fill the freed band. */
+  const picked=root.classList.contains('picked');
+  const head=picked?(innerHeight<800?.40:.47):innerHeight<800?.30-12/Hc:.37,top=10/Hc,bot=head-22/Hc;
   return{c:(top+bot)/2,r:(bot-top)/2};
 }
 const lensUp=()=>!mobile()?0:phone()?.5-phoneBand().c:.23;
