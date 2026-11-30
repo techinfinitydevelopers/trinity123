@@ -2025,3 +2025,12 @@ Still outstanding and not ours to do: `ANTHROPIC_API_KEY` is unset on Railway, s
 - Verified on localhost: with `visa` set to the short text, the section still renders and the summary card stays hidden. tsc clean.
 - Production still needs: push (start command runs `prisma db push`, adds the column), `set-australia-visa-list.ts --apply` via Railway, redeploy.
 - Also 27/11: pulled production content to local (backups `production-content-2026-11-27*.json`, `local-before-sync-2026-11-27.json`); local embedded Postgres had hung (killed leftover postgres.exe, removed postmaster.pid).
+
+## 30/11 — Speed pass (client: slow on phone/mobile data)
+- Measured production (browser, desktop): home `load` ~8.7 s, 2.6 MB, 55 requests; HTML TTFB 0.5–0.9 s (Railway sin1); inner pages (Australia) light, load ~1.6 s. Home is the heavy page (3D world).
+- Landing photo: tw.css pulled two sizes of one Unsplash JPEG (2000 px = 625 KB + 1600 px = 395 KB). `tw-chrome.css` now overrides both with one `/_next/image` WebP (desktop w=1920 q=60 ≈ 330 KB, ≤820 px w=828 ≈ 66 KB). `next.config.ts`: `images.remotePatterns` (images.unsplash.com), `qualities [60,75]`, `minimumCacheTTL` 30 d.
+- Cache: `/assets/*` and `/uploads/*` now `max-age=2592000, stale-while-revalidate` (were `max-age=0`: every repeat visit re-checked flags, photos, logos).
+- Assets: re-ran `scripts/optimise-tw-assets.mjs` (only kept files that shrank >15%; e.g. uppsala-university.jpg 4.1 MB → 0.4 MB, 79 files); Student-stories poster thumbs `voices/thumb-1..4.jpg` 720→540 px (≈120 KB → ≈55 KB each).
+- Phones: `engine.ts` (drop-in, **re-apply after a drop-in update**) caps the WebGL pixel ratio at 1.5 on ≤820 px screens (was up to 2–3).
+- Verified on localhost (mobile 375 + desktop): one landing image only (66 KB / 328 KB), no console errors, scene renders. Not yet measured on production: **needs push**, then re-measure `load`/bytes on the live home.
+- Not done (bigger items): self-host Google Fonts + Font Awesome (3 render-blocking stylesheets), lazy-load the 3D engine after first paint on phones, put Cloudflare in front for India edge caching of HTML, AWS Mumbai would cut TTFB for Indian visitors.

@@ -23,6 +23,13 @@ const csp = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
+  /* The home landing photo comes from Unsplash; the optimiser re-encodes it as WebP at the size the
+     screen needs (see tw-chrome.css) instead of the phone downloading a 2000 px JPEG. */
+  images: {
+    remotePatterns: [{ protocol: "https", hostname: "images.unsplash.com" }],
+    qualities: [60, 75],
+    minimumCacheTTL: 2592000,
+  },
   /* The UAE page used to live at /destinations/dubai; old links and search results keep working. */
   async redirects() {
     return [
@@ -51,6 +58,17 @@ const nextConfig: NextConfig = {
          short enough that swapping a campus photo still reaches people without a rename. */
       {
         source: "/tw/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=86400" }],
+      },
+      /* Flags, country photos, logos and uploaded files keep their name for good, but Next serves
+         public/ with `max-age=0`, so every repeat visit re-checked each one. A month, revalidating in
+         the background, keeps return visits and page-to-page navigation off the network. */
+      {
+        source: "/assets/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=86400" }],
+      },
+      {
+        source: "/uploads/:path*",
         headers: [{ key: "Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=86400" }],
       },
       // The dashboard must never be framed, and must never be cached by a shared proxy.

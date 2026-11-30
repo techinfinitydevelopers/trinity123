@@ -1918,3 +1918,5 @@ SVGs are not one set (some white, some navy), so they now sit on a dark chip for
 - Old client site is on cPanel (account `trinide0`, trinitystudyabroad.com): 0 databases, ~102 MB, 1 mailbox (keep MX/TXT DNS records unchanged on switch). Backup taken 26/11 by user (public_html zip saved on their PC; full backup may still be generating). Still needed: public_html file list + Zone Editor DNS screenshots; plan 301 redirects for old URLs.
 
 - Australia visa checklist section is driven by `Country.visaList` (not `visa`) since 27/11; `visa` is only the summary card. Admin saves of a country write ALL fields, so stale forms can overwrite data — reload before saving.
+
+- Speed pass 30/11: the home page (3D world) is the slow one, inner pages are light. Landing photo is overridden in `src/styles/tw-chrome.css` (WebP via /_next/image); `engine.ts` has a 1.5 pixel-ratio cap on phones — re-apply after any drop-in update. `/assets` and `/uploads` are cached for 30 days in next.config.ts.

@@ -167,7 +167,8 @@ const sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
 /* ---------- renderer / scene ---------- */
 const canvas=$('#c');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance',logarithmicDepthBuffer:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+/* Perf (local tweak to the drop-in, re-apply after an update): phones render the globe at 1.5x at most; at 2-3x the GPU fills 2-4x the pixels for no visible gain on a 6-inch screen. */
+renderer.setPixelRatio(Math.min(devicePixelRatio,matchMedia('(max-width:820px)').matches?1.5:2));
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
 const scene=new THREE.Scene();
