@@ -16,6 +16,7 @@ import { HiddenDestinationsProvider } from "@/components/site/HiddenDestinations
 import Header from "@/components/site/Header";
 import Footer from "@/components/site/Footer";
 import SiteScripts from "@/components/site/SiteScripts";
+import Analytics from "@/components/site/Analytics";
 import ThemeStyle, { fontHref } from "@/components/site/ThemeStyle";
 import ChatWidget from "@/components/site/ChatWidget";
 import Preloader from "@/components/site/Preloader";
@@ -34,6 +35,8 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { default: `${s.site.siteName} - ${s.site.tagline}`, template: `%s | ${s.site.siteName}` },
     icons: { icon: s.site.logo },
     openGraph: { type: "website", siteName: s.site.siteName },
+    /* Google Search Console ownership check (SEO team). Next puts it in <head> on every page. */
+    verification: { google: "Lr-wm831PPhFYws_3hyaHrC7k7HAPZ2AS23IxE8mzio" },
   };
 }
 
@@ -68,6 +71,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
       <Footer nav={settings.nav} contact={settings.contact} site={settings.site} footer={settings.footer} destinations={destinations} />
       {settings.chatbot.enabled ? <ChatWidget cfg={settings.chatbot} contact={settings.contact} /> : null}
       <SiteScripts />
+      <Analytics />
     </>
   );
 }
