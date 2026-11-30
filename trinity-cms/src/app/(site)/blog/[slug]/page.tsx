@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = await getPost(slug);
   if (!p) return {};
   return {
-    title: p.seoTitle || p.title, description: p.seoDesc || p.excerpt, alternates: { canonical: `${base()}/blog/${p.slug}` },
+    title: p.seoTitle ? { absolute: p.seoTitle } : p.title, description: p.seoDesc || p.excerpt, alternates: { canonical: `${base()}/blog/${p.slug}` },
     openGraph: { type: "article", images: p.coverImage ? [p.coverImage] : undefined, publishedTime: p.publishedAt?.toISOString(), modifiedTime: p.updatedAt.toISOString() },
     twitter: { card: "summary_large_image" },
   };

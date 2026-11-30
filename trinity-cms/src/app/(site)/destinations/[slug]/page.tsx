@@ -21,8 +21,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const c = await getCountry(slug);
   if (!c) return {};
   const title = c.seoTitle || `Study in ${c.name} — Cost, Requirements, Visa & Scholarships`;
+  /* A title set in the admin / by the SEO team is the whole title: no " | Trinity Study Abroad" after it. */
+  const metaTitle = c.seoTitle ? { absolute: c.seoTitle } : title;
   const description = c.seoDesc || `Study in ${c.name} from India: tuition and living costs, admission requirements, scholarships, visa process and post-study work options — guided by Trinity Study Abroad.`;
-  return { title, description, alternates: { canonical: `${base()}/destinations/${c.slug}` }, openGraph: { title, description, images: c.img ? [c.img] : undefined } };
+  return { title: metaTitle, description, alternates: { canonical: `${base()}/destinations/${c.slug}` }, openGraph: { title, description, images: c.img ? [c.img] : undefined } };
 }
 
 export default async function DestinationPage({ params }: Props) {

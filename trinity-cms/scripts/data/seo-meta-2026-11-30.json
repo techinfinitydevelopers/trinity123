@@ -1,0 +1,177 @@
+[
+  {
+    "target": "page",
+    "slug": "home",
+    "sheetName": "Homepage",
+    "title": "Study Abroad Consultants with Trinity Study Abroad India",
+    "description": "Trinity Study Abroad guides Indian students through overseas education with admissions scholarships visas and education loans Speak to a counsellor for free"
+  },
+  {
+    "target": "country",
+    "slug": "uk",
+    "sheetName": "Study in UK",
+    "title": "Study in UK for Indian Students Courses and Scholarships",
+    "description": "Explore study in UK with expert support on universities courses fees and visas for Indian students Book a free counselling session with Trinity Study Abroad"
+  },
+  {
+    "target": "country",
+    "slug": "usa",
+    "sheetName": "Study in USA",
+    "title": "Study in USA Admission and Visa Help for Indian Students",
+    "description": "Explore study in USA with expert support on universities courses fees and visas for Indian students Find your best fit with Trinity Study Abroad counsellors"
+  },
+  {
+    "target": "country",
+    "slug": "australia",
+    "sheetName": "Study in Australia",
+    "title": "Study in Australia Universities and Fees Expert Guidance",
+    "description": "Explore study in Australia with expert support on universities applications and visa support Book a free call and get a clear plan from Trinity Study Abroad"
+  },
+  {
+    "target": "country",
+    "slug": "canada",
+    "sheetName": "Study in Canada",
+    "title": "Study in Canada Costs Courses and Visa Admission Process",
+    "description": "Explore study in Canada with expert support on universities courses fees and visas for Indian students Book your free consultation with Trinity Study Abroad"
+  },
+  {
+    "target": "country",
+    "slug": "germany",
+    "sheetName": "Study in Germany",
+    "title": "Germany Study Abroad Eligibility and Fees Complete Guide",
+    "description": "Explore study in Germany with expert support on public universities masters admissions and student visas Get honest advice from Trinity Study Abroad experts"
+  },
+  {
+    "target": "country",
+    "slug": "ireland",
+    "sheetName": "Study in Ireland",
+    "title": "Study in Ireland for Indian Students Fees and Visa Guide",
+    "description": "Explore study in Ireland with expert support on universities courses fees and visas for Indian students Ask a Trinity Study Abroad counsellor your questions"
+  },
+  {
+    "target": "country",
+    "slug": "italy",
+    "sheetName": "Study in Italy",
+    "title": "Study in Italy for Indian Students Visa and Scholarships",
+    "description": "Explore study in Italy with expert support on universities scholarships and student visas for Indian students Let Trinity Study Abroad map your route abroad"
+  },
+  {
+    "target": "country",
+    "slug": "singapore",
+    "sheetName": "Study in Singapore",
+    "title": "Study in Singapore Universities and Fees Expert Guidance",
+    "description": "Explore study in Singapore with expert support on universities courses fees and visas for Indian students Ask Trinity Study Abroad for a free profile review"
+  },
+  {
+    "target": "country",
+    "slug": "france",
+    "sheetName": "Study in France",
+    "title": "Study in France Costs Courses and Visa Admission Process",
+    "description": "Explore study in France with expert support on universities courses fees and visas for Indian students Talk to Trinity Study Abroad experts about your goals"
+  },
+  {
+    "target": "country",
+    "slug": "uae",
+    "sheetName": "Study in UAE",
+    "title": "Study in Dubai for Indian Students Fees and Scholarships",
+    "description": "Explore study in Dubai and the UAE with expert support on universities applications and visa support Book a free chat with a Trinity Study Abroad counsellor"
+  },
+  {
+    "target": "country",
+    "slug": "new-zealand",
+    "sheetName": "Study in New Zealand",
+    "title": "Study in New Zealand for Indian Students Expert Guidance",
+    "description": "Explore study in New Zealand with expert support on university shortlisting applications and visas Talk to a Trinity Study Abroad counsellor about your plan"
+  },
+  {
+    "target": "country",
+    "slug": "japan",
+    "sheetName": "Study in Japan",
+    "title": "Study in Japan for Indian Students Visa and Scholarships",
+    "description": "Study in Japan made simple with expert help on universities the MEXT scholarship and student visas Chat with Trinity Study Abroad experts for a free session"
+  },
+  {
+    "target": "country",
+    "slug": "south-korea",
+    "sheetName": "Study in South Korea",
+    "title": "Study in South Korea Fees and Visa Guide Expert Guidance",
+    "description": "Study in South Korea made simple with expert help on universities the KGSP scholarship and student visas Speak to a Trinity Study Abroad counsellor for free"
+  },
+  {
+    "target": "country",
+    "slug": "netherlands",
+    "sheetName": "Study in Netherlands",
+    "title": "Study in Netherlands Complete Guide Eligibility and Fees",
+    "description": "Explore study in the Netherlands with expert support on universities the Holland Scholarship and student visas Plan your next step with Trinity Study Abroad"
+  },
+  {
+    "target": "country",
+    "slug": "malaysia",
+    "sheetName": "Study in Malaysia",
+    "title": "Study in Malaysia Costs Courses and Visa Expert Guidance",
+    "description": "Explore study in Malaysia with expert support on course choice applications and visa steps for Indian students Book your free call with Trinity Study Abroad"
+  },
+  {
+    "target": "country",
+    "slug": "denmark",
+    "sheetName": "Study in Denmark",
+    "title": "Study in Denmark for Indian Students Fees and Visa Guide",
+    "description": "Explore study in Denmark with expert support on universities masters programs and post study work options Ask your questions to Trinity Study Abroad experts"
+  },
+  {
+    "target": "page",
+    "slug": "webinars-events",
+    "sheetName": "Webinars & Events",
+    "title": "Study Abroad Fair Mumbai Webinars and University Experts",
+    "description": "Register for the study abroad fair in Mumbai and live webinars for answers on courses visas and scholarships Save your seat at the Trinity Study Abroad fair"
+  },
+  {
+    "target": "page",
+    "slug": "our-service",
+    "sheetName": "our-service",
+    "title": "Study Abroad Services from Counselling to Visa and Loans",
+    "description": "Explore eight study abroad services covering career counselling admissions scholarships loans visas and travel Plan your next step with Trinity Study Abroad"
+  },
+  {
+    "target": "page",
+    "slug": "success-stories",
+    "sheetName": "success-stories",
+    "title": "Study Abroad Success Stories Admits and Student Journeys",
+    "description": "Read how Indian students got into top universities abroad with their admits and visa journeys in their own words Get honest advice from Trinity Study Abroad"
+  },
+  {
+    "target": "page",
+    "slug": "blog",
+    "sheetName": "blog",
+    "title": "Study Abroad Blog Guides Visa Tips and University Advice",
+    "description": "Read practical advice from study abroad counsellors on countries visas applications and life abroad Find your best fit with Trinity Study Abroad counsellors"
+  },
+  {
+    "target": "page",
+    "slug": "why-study-abroad",
+    "sheetName": "why-study-abroad",
+    "title": "Benefits of Studying Abroad Careers Stay Back and Growth",
+    "description": "See why Indian students choose top universities and 3 to 5 year stay back options with end to end support Ask your questions to Trinity Study Abroad experts"
+  },
+  {
+    "target": "post",
+    "slug": "how-to-choose-the-right-country-to-study-abroad",
+    "sheetName": "/blog/how-to-choose-the-right-country-to-study-abroad",
+    "title": "How to Choose the Right Country to Study Abroad for 2026",
+    "description": "Compare the USA UK Canada Australia Ireland and Germany on cost stay back visas and careers in 2026 Find your best fit with Trinity Study Abroad counsellors"
+  },
+  {
+    "target": "post",
+    "slug": "how-to-write-a-statement-of-purpose-sop",
+    "sheetName": "blog/how-to-write-a-statement-of-purpose-sop",
+    "title": "How to Write a Statement of Purpose SOP That Gets Admits",
+    "description": "Follow a step by step SOP structure with paragraph guidance word counts and common mistakes to avoid in 2026 Get a free SOP review from Trinity Study Abroad"
+  },
+  {
+    "target": "post",
+    "slug": "student-visa-interview-tips-for-indian-students",
+    "sheetName": "blog/student-visa-interview-tips-for-indian-students",
+    "title": "Student Visa Interview 12 Questions You Must Prepare For",
+    "description": "Prepare for common student visa interview questions for the USA UK Canada and Ireland and plan ahead Get your visa interview ready with Trinity Study Abroad"
+  }
+]
