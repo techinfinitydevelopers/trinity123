@@ -3,7 +3,8 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { getSetting } from "@/lib/settings-server";
 import { rateLimit, clientIp } from "@/lib/chat";
-import { matchKnowledgeBase, isNonEnglish } from "@/lib/chat-match";
+import { matchKnowledgeBase, isNonEnglish, getMatchCorpus } from "@/lib/chat-match";
+import { aiAnswer, aiConfigured } from "@/lib/chat-ai"; // AI-FALLBACK
 
 const ENGLISH_ONLY_MESSAGE = "This assistant answers in English only — could you please ask your question in English?";
 
@@ -83,6 +84,16 @@ export async function POST(req: Request) {
           return;
         }
 
+        // AI-FALLBACK: when the sheet has no answer, ask Gemini (grounded in the sheet + destination facts). True = answered.
+        const tryAi = async () => {
+          const text = await aiAnswer({ question: message, history, corpus: await getMatchCorpus(), assistantName: cfg.name, contact: { phones: contact.phones, email: contact.email } });
+          if (!text) return false;
+          const reply = cfg.aiDisclaimer ? `${text}\n\n${cfg.aiDisclaimer}` : text;
+          await stream_text(reply);
+          await db.chatMessage.create({ data: { sessionId, role: "assistant", content: reply, matchedQuestion: "[AI answer]", confidence: 0, fromKnowledgeBase: false } });
+          return true;
+        };
+
         const match = await matchKnowledgeBase(message, history, cfg.matchThreshold);
 
         if (match) {
@@ -106,6 +117,8 @@ export async function POST(req: Request) {
               confidence: match.confidence, fromKnowledgeBase: true,
             },
           });
+        } else if (cfg.aiFallback && aiConfigured() && (await tryAi())) {
+          // AI-FALLBACK: answered by Gemini (see tryAi above); nothing else to do.
         } else {
           await stream_text(cfg.unmatchedMessage);
           send({ t: "unmatched" });

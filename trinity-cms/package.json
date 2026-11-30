@@ -20,7 +20,8 @@
     "perf:budget": "node scripts/perf-budget.mjs",
     "chatbot:gen": "node scripts/gen-chatbot-kb.mjs",
     "chatbot:import": "tsx scripts/import-chatbot-kb.ts",
-    "chatbot:check": "tsx scripts/check-chatbot-match.ts"
+    "chatbot:check": "tsx scripts/check-chatbot-match.ts",
+    "chatbot:index": "tsx --env-file-if-exists=.env.local scripts/chat-reindex.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.126.0",

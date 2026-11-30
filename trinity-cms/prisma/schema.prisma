@@ -148,6 +148,20 @@ model ChatMessage {
   @@index([unmatched, unmatchedResolved])
 }
 
+/// AI-FALLBACK / RAG (removable): one searchable piece of the site's content with its Gemini embedding. See src/lib/chat-rag.ts.
+model ChatChunk {
+  id        String   @id
+  source    String
+  ref       String
+  title     String
+  text      String
+  hash      String
+  embedding Json
+  updatedAt DateTime @updatedAt
+
+  @@index([source])
+}
+
 /// A timestamped admin note on a conversation.
 model ChatNote {
   id         String      @id @default(cuid())

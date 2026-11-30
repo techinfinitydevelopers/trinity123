@@ -417,6 +417,11 @@ export function ChatbotSettingsForm({ initial }: { initial: SettingsMap["chatbot
         <div className="flex items-center gap-3"><input type="range" min={0.1} max={0.95} step={0.05} value={c.matchThreshold} onChange={(e) => setC({ ...c, matchThreshold: Number(e.target.value) })} className="flex-1" /><span className="w-12 text-right text-[13px] font-semibold text-navy">{c.matchThreshold.toFixed(2)}</span></div>
       </Field>
       <Field label="Unmatched-question message" hint="Shown when nothing in the knowledge base is a confident match."><textarea className="inp" rows={2} value={c.unmatchedMessage} onChange={(e) => setC({ ...c, unmatchedMessage: e.target.value })} /></Field>
+      <div className="rounded-xl border border-line-2 bg-canvas/70 p-3 space-y-3">
+        <div className="flex items-center justify-between"><p className="lbl">AI answers beyond the sheet</p><Toggle checked={!!c.aiFallback} onChange={(v) => setC({ ...c, aiFallback: v })} label={c.aiFallback ? "On" : "Off"} /></div>
+        <p className="text-[12px] text-ink-3">When nothing in the knowledge base matches, Gemini writes a short answer from the knowledge base and destination facts only (needs GEMINI_API_KEY on the server). It never sees the student&apos;s name, email or phone. Off = the assistant only answers from the sheet.</p>
+        <Field label="Disclaimer added under AI answers"><textarea className="inp" rows={2} value={c.aiDisclaimer ?? ""} onChange={(e) => setC({ ...c, aiDisclaimer: e.target.value })} /></Field>
+      </div>
       <Field label="Urgent-request confirmation" hint="Shown to the student after they click Ask Admin."><textarea className="inp" rows={2} value={c.urgentMessage} onChange={(e) => setC({ ...c, urgentMessage: e.target.value })} /></Field>
       <div className="rounded-xl border border-line-2 bg-canvas/70 p-3">
         <p className="lbl">Widget wording</p>

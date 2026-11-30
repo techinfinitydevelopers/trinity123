@@ -88,7 +88,7 @@ const STOP = new Set([
   "need", "needs", "needed", "want", "wants", "get", "got", "tell", "know",
 ]);
 
-function tokenize(s: string): string[] {
+export function tokenize(s: string): string[] {
   // ऀ-ॿ covers Devanagari so Hindi-script questions still tokenize sensibly.
   return s.toLowerCase().split(/[^a-z0-9ऀ-ॿ]+/).filter((w) => w.length > 2 && !STOP.has(w));
 }

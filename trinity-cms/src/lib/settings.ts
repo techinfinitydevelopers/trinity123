@@ -43,6 +43,9 @@ export type ChatbotSettings = {
   /** 0–1. Below this, the matcher treats the question as unanswered instead of guessing. */
   matchThreshold: number;
   unmatchedMessage: string;
+  /** AI-FALLBACK (removable): let Gemini write an answer when the knowledge base has none. Needs GEMINI_API_KEY on the server. */
+  aiFallback?: boolean;
+  aiDisclaimer?: string;
   urgentMessage: string;
   /** Where urgent-query email alerts go. Falls back to contact.email when empty. */
   notifyEmail: string;
@@ -237,6 +240,8 @@ export const DEFAULTS: SettingsMap = {
     greeting: "Hi! 👋 I'm TISA, the Trinity Study Abroad assistant. Share a few details and I'll help with countries, courses, visas, fees or intakes. Please ask your questions in English.",
     matchThreshold: 0.55,
     unmatchedMessage: "I couldn't find a suitable answer to your question. Would you like to contact our support team?",
+    aiFallback: false,
+    aiDisclaimer: "This answer is AI-generated. Please confirm the details with our counsellor.",
     urgentMessage: "Thanks — I've flagged this as urgent for our team. Someone will reach out to you shortly, or call us right away for immediate help.",
     notifyEmail: "",
     ui: {

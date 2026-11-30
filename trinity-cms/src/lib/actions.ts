@@ -308,3 +308,14 @@ export async function saveCountryAction(input: CountryInput): Promise<ActionResu
 export async function deleteCountryAction(id: string): Promise<ActionResult> {
   try { await requireAdminRole(); await db.country.delete({ where: { id } }); revalidateSite(); return { ok: true }; } catch (e) { return fail(e); }
 }
+
+/* ---------- chatbot RAG index (removable) ---------- */
+export async function rebuildChatIndexAction(): Promise<ActionResult & { total?: number; embedded?: number; removed?: number }> {
+  try {
+    await requireAdminRole();
+    const { reindex } = await import("@/lib/chat-rag");
+    const r = await reindex();
+    revalidatePath("/admin/chatbot");
+    return { ok: true, ...r } as never;
+  } catch (e) { return fail(e); }
+}
