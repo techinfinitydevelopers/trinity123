@@ -2034,3 +2034,8 @@ Still outstanding and not ours to do: `ANTHROPIC_API_KEY` is unset on Railway, s
 - Phones: `engine.ts` (drop-in, **re-apply after a drop-in update**) caps the WebGL pixel ratio at 1.5 on ≤820 px screens (was up to 2–3).
 - Verified on localhost (mobile 375 + desktop): one landing image only (66 KB / 328 KB), no console errors, scene renders. Not yet measured on production: **needs push**, then re-measure `load`/bytes on the live home.
 - Not done (bigger items): self-host Google Fonts + Font Awesome (3 render-blocking stylesheets), lazy-load the 3D engine after first paint on phones, put Cloudflare in front for India edge caching of HTML, AWS Mumbai would cut TTFB for Indian visitors.
+
+## 30/11 — Mobile: Student-life photo card hidden under the header
+- Client phone report: on "What life actually looks like" the pinned photo card's top sat behind the floating header (card top 21–33 px, header bottom 74 px at 390x800).
+- Fix in `src/styles/tw-chrome.css` (not the vendored tw.css), ≤860 px: `#life .lwrap` padding-top 96px, gap 16px, `align-self:flex-start` (the flex parent was centring a stack taller than the screen, pushing it up); card `min(46vw,26vh)` max 210px; text offset 32px; on screens ≤720 px high the small note line is hidden and the offset is 12px.
+- Verified on localhost: 360x660 → card top 96 px (header 74), content bottom 638 px of 660; 390x800 → card top ~117 px. Photos were not set in the test state (engine fills them when a country is picked), geometry only. **Needs push.**
