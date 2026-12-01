@@ -11,10 +11,16 @@ export const REEL_FILES: { src: string; poster?: string }[] = [
 ];
 
 export const REEL_LINKS: string[] = [
-  /* 01/12: the client's latest five reels, newest first (until an Instagram account is connected in Admin → Instagram). */
+  /* 01/12: the client's reels, in the order they were sent (the strip shows up to 12). */
   "https://www.instagram.com/reel/Dd0-MO0n9_2/",
   "https://www.instagram.com/reel/Ddi8v79M9t5/",
   "https://www.instagram.com/reel/DbA2kIGtHof/",
   "https://www.instagram.com/reel/DX_nKk8kkZQ/",
   "https://www.instagram.com/reel/DgPeAjXhx3B/",
+  "https://www.instagram.com/reel/DfhYqe6uVDu/",
+  "https://www.instagram.com/reel/DZfMKFFNLOk/",
+  "https://www.instagram.com/reel/DYWwTmpMMKs/",
+  "https://www.instagram.com/reel/DVx42CSAkJN/",
+  "https://www.instagram.com/reel/DP051mEAWKs/",
+  "https://www.instagram.com/reel/DPBZ2-2Edb8/",
 ];

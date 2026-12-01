@@ -2110,3 +2110,7 @@ Still outstanding and not ours to do: `ANTHROPIC_API_KEY` is unset on Railway, s
   Also extra diagnostics (token info, `me`, `me/instagram_accounts`, `me/permissions`). Not yet tested against real Meta.
 - 01/12: Meta temporarily blocked Business Suite for the user ("new device, retry in 70 minutes"), so the Instagram account id could not be fetched. Real Stories now runs on the client's five latest reel
   links in `REEL_LINKS` (src/lib/real-stories-reels.ts; Instagram's own embed player, tap to play) — shown whenever no account is connected. The Admin → Instagram "account id" route stays for later.
+- 01/12: Real Stories redesigned as an endless strip: 11 reel links (REEL_LINKS), cards ~302×356 (was ~240×283; phones 265 wide), two copies of the list so the loop has no seam,
+  moves left→right (`DIRECTION` const in RealStoriesView.tsx; ~8 s per reel), pauses on hover/focus and while a reel is playing (a "Back to the strip" button resumes), reduced-motion → a plain swipeable row.
+  Instagram's embed player is mounted only for cards near the screen (IntersectionObserver) so 22 cards do not load 22 players. TRUE AUTOPLAY is not possible with Instagram embeds — it needs video files
+  (REEL_FILES, copy .mp4 into public/reels/) or the Instagram API token (getReels → media_url); both already autoplay muted in this strip.

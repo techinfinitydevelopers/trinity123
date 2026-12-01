@@ -22,3 +22,36 @@
 html body .rs a.rs__follow{color:#fff}
 .rs__play--idle{pointer-events:none}
 .rs__follow{display:inline-flex;align-items:center;gap:10px;padding:13px 26px;border-radius:99px;background:var(--navy,#07142e);color:#fff;font:600 .95rem var(--font-b,Inter),sans-serif;text-decoration:none}
+
+/* ---- Real Stories as an endless strip (01/12): bigger cards, moves on its own, pauses on hover / while a reel plays ---- */
+.rs{--w:clamp(250px,21vw,320px);--gap:clamp(14px,1.6vw,24px)}
+.rs__stage{position:relative;margin:44px 0 30px;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+.rs__track{display:flex;gap:var(--gap);width:max-content;padding:14px var(--gap) 26px;will-change:transform}
+.rs__track--ltr{animation:rs-ltr calc(var(--n,10) * 8s) linear infinite}
+.rs__track--rtl{animation:rs-rtl calc(var(--n,10) * 8s) linear infinite}
+@keyframes rs-ltr{from{transform:translateX(calc(-50% - var(--gap) / 2))}to{transform:translateX(0)}}
+@keyframes rs-rtl{from{transform:translateX(0)}to{transform:translateX(calc(-50% - var(--gap) / 2))}}
+.rs__track:hover,.rs__track:focus-within,.rs--hold .rs__track{animation-play-state:paused}
+.rs__track>.rs__card{flex:0 0 var(--w);width:var(--w);max-width:none;border-radius:28px;box-shadow:0 22px 50px rgba(13,27,52,.22);transition:transform .35s cubic-bezier(.2,.8,.3,1),box-shadow .35s}
+.rs__track>.rs__card:hover{transform:translateY(-8px) scale(1.02);box-shadow:0 30px 64px rgba(13,27,52,.32)}
+.rs__track>.rs__card:not(.rs__card--embed){aspect-ratio:9/16}
+.rs__card--embed{aspect-ratio:17/20}
+.rs__badge{position:absolute;left:14px;top:14px;z-index:4;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;background:rgba(7,20,46,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;font:700 .74rem/1 var(--font-b,Inter),sans-serif;letter-spacing:.04em;pointer-events:none}
+.rs__badge i{font-size:.9rem}
+.rs__card--embed .rs__tap{display:grid;place-items:center}
+.rs__card--embed .rs__play{position:static;margin:0;width:64px;height:64px;background:rgba(255,255,255,.94);transition:transform .25s}
+.rs__card--embed .rs__play i{margin:-10px 0 0 -6px;border-width:10px 0 10px 17px}
+.rs__card--embed .rs__tap:hover .rs__play{transform:scale(1.1)}
+.rs__foot{display:flex;flex-direction:column;align-items:center;gap:16px;padding:0 20px}
+.rs__hint{font:500 .86rem var(--font-b,Inter),sans-serif;letter-spacing:.03em;color:#6b7a93}
+.rs__resume{display:inline-flex;align-items:center;gap:8px;padding:9px 18px;border:1px solid rgba(7,20,46,.18);border-radius:99px;background:#fff;color:var(--navy,#07142e);font:600 .86rem var(--font-b,Inter),sans-serif;cursor:pointer}
+.rs__follow{box-shadow:0 12px 28px rgba(7,20,46,.25);transition:transform .25s,box-shadow .25s}
+.rs__follow:hover{transform:translateY(-2px);box-shadow:0 18px 34px rgba(7,20,46,.32)}
+@media (max-width:640px){.rs{--w:min(68vw,290px)}.rs__stage{margin-top:30px}}
+/* no motion wanted: a plain row to swipe, one copy only */
+@media (prefers-reduced-motion:reduce){
+  .rs__track{animation:none!important;overflow-x:auto;width:auto;scroll-snap-type:x mandatory}
+  .rs__track>.rs__card{scroll-snap-align:center}
+  .rs__track>.rs__card[aria-hidden="true"]{display:none}
+  .rs__stage{overflow:visible;-webkit-mask-image:none;mask-image:none}
+}
