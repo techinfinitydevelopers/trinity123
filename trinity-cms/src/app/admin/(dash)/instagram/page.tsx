@@ -1,7 +1,7 @@
 import { requireAdminPage } from "@/lib/auth";
 import { PageHeader } from "@/components/admin/ui";
-import { igStatus, igRedirectUri, igLastDebug } from "@/lib/instagram";
-import { disconnectInstagramAction } from "@/lib/actions";
+import { igStatus, igRedirectUri, igLastDebug, igHasPending } from "@/lib/instagram";
+import { disconnectInstagramAction, connectInstagramByIdAction } from "@/lib/actions";
 
 export const metadata = { title: "Instagram" };
 
@@ -9,12 +9,13 @@ const ERR: Record<string, string> = {
   denied: "Instagram access was not allowed, so nothing was connected.",
   state: "The connection could not be verified. Please try again.",
   exchange: "Meta did not accept the login. Check that the redirect URL and the app settings are right, then try again.",
+  badid: "That Instagram account id did not work. Check the number (Meta Business Suite → Settings → Accounts → Instagram accounts) and try again.",
   asset: "Login worked, but no Instagram account was selected. Connect again and tick the Instagram account on Meta's page.",
 };
 
 export default async function InstagramPage({ searchParams }: { searchParams: Promise<{ connected?: string; error?: string }> }) {
   await requireAdminPage();
-  const [st, q, dbg] = await Promise.all([igStatus(), searchParams, igLastDebug()]);
+  const [st, q, dbg, pending] = await Promise.all([igStatus(), searchParams, igLastDebug(), igHasPending()]);
   return (
     <>
       <PageHeader title="Instagram" sub="Show your newest Instagram posts and reels in the home page's Real Stories section." />
@@ -27,6 +28,15 @@ export default async function InstagramPage({ searchParams }: { searchParams: Pr
             <summary className="cursor-pointer font-semibold">Details for the developer (no passwords or tokens)</summary>
             <pre className="mt-2 max-h-80 overflow-auto whitespace-pre-wrap break-all">{JSON.stringify(dbg, null, 2)}</pre>
           </details>
+        ) : null}
+
+        {!st.connected && pending ? (
+          <form action={connectInstagramByIdAction} className="space-y-3 rounded-lg border border-amber-200 bg-amber-50 p-4">
+            <p className="text-[13px] font-semibold">Meta accepted the login but did not say which Instagram account. Type the account's numeric id once:</p>
+            <p className="text-[12px] text-ink-2">Meta Business Suite → Settings → Accounts → Instagram accounts → click <b>trinity.study.abroad</b> → copy the <b>Instagram account ID</b> (a long number).</p>
+            <input name="igid" inputMode="numeric" autoComplete="off" placeholder="e.g. 17841400000000000" className="inp" required />
+            <button className="btn-primary" type="submit">Connect this account</button>
+          </form>
         ) : null}
 
         {st.connected ? (

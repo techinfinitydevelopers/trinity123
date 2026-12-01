@@ -310,6 +310,17 @@ export async function deleteCountryAction(id: string): Promise<ActionResult> {
 }
 
 /* ---------- instagram ---------- */
+export async function connectInstagramByIdAction(formData: FormData) {
+  await requireAdminRole();
+  const { igConnectWithId } = await import("@/lib/instagram");
+  const { redirect } = await import("next/navigation");
+  let to = "/admin/instagram?connected=1";
+  try { await igConnectWithId(String(formData.get("igid") ?? "")); } catch (e) { console.error("[instagram] connect by id", e instanceof Error ? e.message : e); to = "/admin/instagram?error=badid"; }
+  revalidatePath("/admin/instagram");
+  revalidatePath("/");
+  redirect(to);
+}
+
 export async function disconnectInstagramAction() {
   await requireAdminRole();
   const { igDisconnect } = await import("@/lib/instagram");

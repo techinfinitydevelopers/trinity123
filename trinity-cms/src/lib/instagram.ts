@@ -99,6 +99,8 @@ async function findInstagramAccount(token: string, id: string, secret: string, t
   const dj = (await dbg.json().catch(() => ({}))) as { data?: { scopes?: string[]; granular_scopes?: { scope: string; target_ids?: string[] }[]; type?: string } };
   trace.tries.push({ what: "debug_token", status: dbg.status });
   trace.scopes = dj.data?.scopes; trace.granular = dj.data?.granular_scopes;
+  const meta = dj.data as { type?: string; user_id?: string; profile_id?: string; application?: string } | undefined;
+  trace.tries.push({ what: "token info", status: dbg.status, note: short({ type: meta?.type, user_id: meta?.user_id, profile_id: meta?.profile_id }) });
   const granular = dj.data?.granular_scopes ?? [];
 
   /* 1. Any id the token was granted: an Instagram account answers with a username. */
@@ -129,7 +131,33 @@ async function findInstagramAccount(token: string, id: string, secret: string, t
       if (first?.id) return { igUserId: first.id, username: first.username ?? "" };
     }
   }
+  /* 5. Who is this token? (a system user may carry the business it belongs to) */
+  await get("me", "me?fields=id,name");
+  await get("me/instagram_accounts", "me/instagram_accounts?fields=id,username");
+  await get("me/permissions", "me/permissions");
   return null;
+}
+
+/* The token of a connect that worked but showed no Instagram account: kept so the admin can type the account's numeric id instead. */
+const PENDING_KEY = "instagramPending";
+export async function igHasPending(): Promise<boolean> {
+  try { return !!(await db.setting.findUnique({ where: { key: PENDING_KEY } })); } catch { return false; }
+}
+
+/** Connect with the token we already hold and an Instagram account id the admin typed (found in Meta Business Suite). */
+export async function igConnectWithId(rawId: string): Promise<string> {
+  const igUserId = rawId.replace(/[^0-9]/g, "");
+  if (igUserId.length < 8) throw new IgError("asset", "that does not look like an Instagram account id");
+  const row = await db.setting.findUnique({ where: { key: PENDING_KEY } });
+  const token = (row?.value as { token?: string } | null)?.token;
+  if (!token) throw new IgError("code", "no pending connection — press Connect Instagram first");
+  const me = await fetch(`${GRAPH}/${igUserId}?fields=id,username&access_token=${encodeURIComponent(token)}`, { cache: "no-store" });
+  const mj = (await me.json().catch(() => ({}))) as { id?: string; username?: string; error?: { message?: string } };
+  if (!me.ok || !mj.username) throw new IgError("asset", `account ${igUserId}: ${mj.error?.message ?? me.status}`);
+  const value: Stored = { token, igUserId: mj.id ?? igUserId, username: mj.username, connectedAt: Date.now() };
+  await db.setting.upsert({ where: { key: KEY }, create: { key: KEY, value }, update: { value } });
+  await db.setting.deleteMany({ where: { key: { in: [PENDING_KEY, DEBUG_KEY] } } });
+  return mj.username;
 }
 
 /** The details of the last failed connect, for the admin page. */
@@ -153,6 +181,8 @@ export async function igConnectWithCode(code: string): Promise<string> {
   const found = await findInstagramAccount(token, id, secret, trace);
   if (!found) {
     await db.setting.upsert({ where: { key: DEBUG_KEY }, create: { key: DEBUG_KEY, value: trace as object }, update: { value: trace as object } });
+    const pending = { token, at: Date.now() };
+    await db.setting.upsert({ where: { key: PENDING_KEY }, create: { key: PENDING_KEY, value: pending }, update: { value: pending } });
     throw new IgError("asset", "no Instagram account found for this token");
   }
 

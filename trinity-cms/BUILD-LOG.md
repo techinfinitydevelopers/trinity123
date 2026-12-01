@@ -2104,3 +2104,7 @@ Still outstanding and not ours to do: `ANTHROPIC_API_KEY` is unset on Railway, s
   the instagram_business_accounts / owned_instagram_accounts / instagram_accounts edges of those ids, `me/accounts` (page → instagram_business_account), `me/businesses` → their Instagram edges.
 - If it still fails, the attempts (endpoint + HTTP status + short Meta error, never a token) are saved in the Setting `instagramDebug` and shown on Admin → Instagram under
   "Details for the developer", so the next fix does not need Railway logs. A successful connect clears it.
+- 01/12 (2nd real run): debug showed the system-user token has `instagram_basic` etc. but its granular scopes carry NO target ids, `me/accounts` is `[]` and `me/businesses` is "(#100) Missing Permission" —
+  Meta does not tell the site which Instagram account was shared. Fix: when discovery finds nothing, the token is kept (Setting `instagramPending`) and Admin → Instagram shows a form "Instagram account ID";
+  `igConnectWithId()` verifies `GET /{id}?fields=id,username` with that token and stores the connection (`connectInstagramByIdAction`). The id is in Meta Business Suite → Settings → Accounts → Instagram accounts.
+  Also extra diagnostics (token info, `me`, `me/instagram_accounts`, `me/permissions`). Not yet tested against real Meta.
