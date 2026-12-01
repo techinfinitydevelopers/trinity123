@@ -2108,3 +2108,5 @@ Still outstanding and not ours to do: `ANTHROPIC_API_KEY` is unset on Railway, s
   Meta does not tell the site which Instagram account was shared. Fix: when discovery finds nothing, the token is kept (Setting `instagramPending`) and Admin → Instagram shows a form "Instagram account ID";
   `igConnectWithId()` verifies `GET /{id}?fields=id,username` with that token and stores the connection (`connectInstagramByIdAction`). The id is in Meta Business Suite → Settings → Accounts → Instagram accounts.
   Also extra diagnostics (token info, `me`, `me/instagram_accounts`, `me/permissions`). Not yet tested against real Meta.
+- 01/12: Meta temporarily blocked Business Suite for the user ("new device, retry in 70 minutes"), so the Instagram account id could not be fetched. Real Stories now runs on the client's five latest reel
+  links in `REEL_LINKS` (src/lib/real-stories-reels.ts; Instagram's own embed player, tap to play) — shown whenever no account is connected. The Admin → Instagram "account id" route stays for later.
