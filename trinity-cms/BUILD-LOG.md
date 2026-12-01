@@ -2114,3 +2114,5 @@ Still outstanding and not ours to do: `ANTHROPIC_API_KEY` is unset on Railway, s
   moves left→right (`DIRECTION` const in RealStoriesView.tsx; ~8 s per reel), pauses on hover/focus and while a reel is playing (a "Back to the strip" button resumes), reduced-motion → a plain swipeable row.
   Instagram's embed player is mounted only for cards near the screen (IntersectionObserver) so 22 cards do not load 22 players. TRUE AUTOPLAY is not possible with Instagram embeds — it needs video files
   (REEL_FILES, copy .mp4 into public/reels/) or the Instagram API token (getReels → media_url); both already autoplay muted in this strip.
+- 01/12 (card UI, 2nd pass): Real Stories cards are true 9:16 reel shape (desktop ~274×486, phone ~258×458). Instagram's player letterboxes a reel in a wider box (black side bars + its own likes/footer):
+  the iframe is 150% wide, centred (left -25%) and cropped top 68px / bottom, so the video fills the card; bottom shade + "@trinity.study.abroad" label, cleaner badge/play, calmer hover (lift only).
