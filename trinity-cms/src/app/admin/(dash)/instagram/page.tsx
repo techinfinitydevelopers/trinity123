@@ -1,6 +1,6 @@
 import { requireAdminPage } from "@/lib/auth";
 import { PageHeader } from "@/components/admin/ui";
-import { igStatus, igRedirectUri } from "@/lib/instagram";
+import { igStatus, igRedirectUri, igLastDebug } from "@/lib/instagram";
 import { disconnectInstagramAction } from "@/lib/actions";
 
 export const metadata = { title: "Instagram" };
@@ -14,13 +14,20 @@ const ERR: Record<string, string> = {
 
 export default async function InstagramPage({ searchParams }: { searchParams: Promise<{ connected?: string; error?: string }> }) {
   await requireAdminPage();
-  const [st, q] = await Promise.all([igStatus(), searchParams]);
+  const [st, q, dbg] = await Promise.all([igStatus(), searchParams, igLastDebug()]);
   return (
     <>
       <PageHeader title="Instagram" sub="Show your newest Instagram posts and reels in the home page's Real Stories section." />
       <div className="card max-w-2xl space-y-4 p-6">
         {q.connected ? <p className="rounded-lg bg-green-50 p-3 text-[13px] font-semibold text-green-700">Connected. New reels appear on the website within about an hour.</p> : null}
         {q.error ? <p className="rounded-lg bg-red-50 p-3 text-[13px] font-semibold text-red-700">{ERR[q.error] ?? "Something went wrong."}</p> : null}
+
+        {q.error && dbg ? (
+          <details className="rounded-lg border border-slate-200 p-3 text-[12px]">
+            <summary className="cursor-pointer font-semibold">Details for the developer (no passwords or tokens)</summary>
+            <pre className="mt-2 max-h-80 overflow-auto whitespace-pre-wrap break-all">{JSON.stringify(dbg, null, 2)}</pre>
+          </details>
+        ) : null}
 
         {st.connected ? (
           <>

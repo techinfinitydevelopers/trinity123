@@ -78,28 +78,86 @@ export async function igDisconnect() {
 /** Failure reasons the admin page can show. */
 export class IgError extends Error { constructor(public why: "code" | "asset", message: string) { super(message); } }
 
+/* What the last failed connect saw, kept so the admin page can show the developer WHY (never contains a token). */
+const DEBUG_KEY = "instagramDebug";
+type Trace = { at: number; scopes?: unknown; granular?: unknown; tries: { what: string; status: number | string; note?: string }[] };
+
+const short = (v: unknown) => { try { return JSON.stringify(v).slice(0, 220); } catch { return String(v).slice(0, 220); } };
+
+/** Find the Instagram account the admin shared. A system-user token does not always list it in the same place, so ask in several. */
+async function findInstagramAccount(token: string, id: string, secret: string, trace: Trace): Promise<{ igUserId: string; username: string } | null> {
+  const get = async (what: string, path: string) => {
+    try {
+      const r = await fetch(`${GRAPH}/${path}${path.includes("?") ? "&" : "?"}access_token=${encodeURIComponent(token)}`, { cache: "no-store" });
+      const j = (await r.json().catch(() => ({}))) as Record<string, unknown>;
+      trace.tries.push({ what, status: r.status, note: r.ok ? short(j) : short((j as { error?: { message?: string } }).error?.message ?? j) });
+      return r.ok ? j : null;
+    } catch (e) { trace.tries.push({ what, status: "network", note: e instanceof Error ? e.message : String(e) }); return null; }
+  };
+
+  const dbg = await fetch(`${GRAPH}/debug_token?${new URLSearchParams({ input_token: token, access_token: `${id}|${secret}` })}`, { cache: "no-store" });
+  const dj = (await dbg.json().catch(() => ({}))) as { data?: { scopes?: string[]; granular_scopes?: { scope: string; target_ids?: string[] }[]; type?: string } };
+  trace.tries.push({ what: "debug_token", status: dbg.status });
+  trace.scopes = dj.data?.scopes; trace.granular = dj.data?.granular_scopes;
+  const granular = dj.data?.granular_scopes ?? [];
+
+  /* 1. Any id the token was granted: an Instagram account answers with a username. */
+  const ids = [...new Set(granular.flatMap((g) => g.target_ids ?? []))];
+  for (const x of ids) {
+    const j = await get(`id ${x}`, `${x}?fields=id,username`);
+    if (j && typeof j.username === "string" && j.username) return { igUserId: String(j.id ?? x), username: j.username };
+  }
+  /* 2. The business portfolio(s) it was granted: list their Instagram accounts. */
+  for (const x of ids) {
+    for (const edge of ["instagram_business_accounts", "owned_instagram_accounts", "instagram_accounts"]) {
+      const j = await get(`${edge} of ${x}`, `${x}/${edge}?fields=id,username`);
+      const first = (j?.data as { id: string; username?: string }[] | undefined)?.[0];
+      if (first?.id) return { igUserId: first.id, username: first.username ?? "" };
+    }
+  }
+  /* 3. Pages the token can see, and the Instagram account linked to each. */
+  const pages = await get("me/accounts", "me/accounts?fields=instagram_business_account{id,username}");
+  for (const p of (pages?.data as { instagram_business_account?: { id: string; username?: string } }[] | undefined) ?? []) {
+    if (p.instagram_business_account?.id) return { igUserId: p.instagram_business_account.id, username: p.instagram_business_account.username ?? "" };
+  }
+  /* 4. The portfolios the token belongs to. */
+  const biz = await get("me/businesses", "me/businesses?fields=id");
+  for (const b of (biz?.data as { id: string }[] | undefined) ?? []) {
+    for (const edge of ["instagram_business_accounts", "owned_instagram_accounts"]) {
+      const j = await get(`${edge} of business ${b.id}`, `${b.id}/${edge}?fields=id,username`);
+      const first = (j?.data as { id: string; username?: string }[] | undefined)?.[0];
+      if (first?.id) return { igUserId: first.id, username: first.username ?? "" };
+    }
+  }
+  return null;
+}
+
+/** The details of the last failed connect, for the admin page. */
+export async function igLastDebug(): Promise<Trace | null> {
+  try { const row = await db.setting.findUnique({ where: { key: DEBUG_KEY } }); return (row?.value as Trace | null) ?? null; } catch { return null; }
+}
+
 /** Swap the one-time code from Meta's redirect for the token, find which Instagram account was chosen, keep both. */
 export async function igConnectWithCode(code: string): Promise<string> {
   const id = process.env.INSTAGRAM_APP_ID!, secret = process.env.INSTAGRAM_APP_SECRET!;
   const tok = await fetch(`${GRAPH}/oauth/access_token?${new URLSearchParams({ client_id: id, client_secret: secret, redirect_uri: igRedirectUri(), code })}`, { cache: "no-store" });
-  if (!tok.ok) throw new IgError("code", `token exchange ${tok.status}`);
+  if (!tok.ok) {
+    const body = await tok.text().catch(() => "");
+    await db.setting.upsert({ where: { key: DEBUG_KEY }, create: { key: DEBUG_KEY, value: { at: Date.now(), tries: [{ what: "oauth/access_token", status: tok.status, note: body.slice(0, 300) }] } }, update: { value: { at: Date.now(), tries: [{ what: "oauth/access_token", status: tok.status, note: body.slice(0, 300) }] } } });
+    throw new IgError("code", `token exchange ${tok.status}`);
+  }
   const token = ((await tok.json()) as { access_token?: string }).access_token;
   if (!token) throw new IgError("code", "no access token");
 
-  /* The Instagram account the admin picked on Meta's page is listed in the token's granular scopes. */
-  const dbg = await fetch(`${GRAPH}/debug_token?${new URLSearchParams({ input_token: token, access_token: `${id}|${secret}` })}`, { cache: "no-store" });
-  if (!dbg.ok) throw new IgError("asset", `debug_token ${dbg.status}`);
-  const scopes = ((await dbg.json()) as { data?: { granular_scopes?: { scope: string; target_ids?: string[] }[] } }).data?.granular_scopes ?? [];
-  const igUserId = (scopes.find((s) => s.scope === "instagram_basic") ?? scopes.find((s) => (s.target_ids ?? []).length))?.target_ids?.[0];
-  if (!igUserId) throw new IgError("asset", "no Instagram account was selected");
+  const trace: Trace = { at: Date.now(), tries: [] };
+  const found = await findInstagramAccount(token, id, secret, trace);
+  if (!found) {
+    await db.setting.upsert({ where: { key: DEBUG_KEY }, create: { key: DEBUG_KEY, value: trace as object }, update: { value: trace as object } });
+    throw new IgError("asset", "no Instagram account found for this token");
+  }
 
-  let username = "";
-  try {
-    const me = await fetch(`${GRAPH}/${igUserId}?fields=username&access_token=${encodeURIComponent(token)}`, { cache: "no-store" });
-    if (me.ok) username = ((await me.json()) as { username?: string }).username ?? "";
-  } catch { /* the name is only for display */ }
-
-  const value: Stored = { token, igUserId, username, connectedAt: Date.now() };
+  const value: Stored = { token, igUserId: found.igUserId, username: found.username, connectedAt: Date.now() };
   await db.setting.upsert({ where: { key: KEY }, create: { key: KEY, value }, update: { value } });
-  return username;
+  await db.setting.deleteMany({ where: { key: DEBUG_KEY } });
+  return found.username;
 }
