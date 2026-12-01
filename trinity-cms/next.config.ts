@@ -9,13 +9,15 @@ const csp = [
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com",
   "font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com data:",
   "img-src 'self' data: blob: https:",
+  /* Instagram's video files (Real Stories) are served from its own CDN. */
+  "media-src 'self' https:",
   /* `blob:` is for three.js: GLTFLoader turns a model's embedded textures into blob URLs and
      fetches them back, so without it the aircraft on /home-v4 loads untextured. */
   "connect-src 'self' blob: https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.clarity.ms https://c.bing.com",
   /* `'self'` is what lets the dashboard frame the live preview of a page. Without it the
      preview pane just renders blank — `frame-ancestors` allows the framing, but `frame-src`
      governs what the admin page itself may load in a frame. */
-  "frame-src 'self' https://www.google.com https://maps.google.com https://www.youtube-nocookie.com",
+  "frame-src 'self' https://www.instagram.com https://www.google.com https://maps.google.com https://www.youtube-nocookie.com",
   "frame-ancestors 'self'",
   "base-uri 'self'",
   "form-action 'self'",

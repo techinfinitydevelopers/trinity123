@@ -23,6 +23,7 @@ const NAV: { heading?: string; items: { href: string; label: string; icon: strin
       { href: "/admin/pages", label: "Pages", icon: "M7 3h7l5 5v13H7V3zm7 1.5V9h4.5" },
       { href: "/admin/posts", label: "Blog", icon: "M5 4h14v16H5V4zm3 4h8M8 12h8M8 16h5" },
       { href: "/admin/destinations", label: "Destinations", icon: "M12 21s7-6.5 7-12a7 7 0 10-14 0c0 5.5 7 12 7 12zm0-9.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5z" },
+      { href: "/admin/instagram", label: "Instagram", icon: "M7 3h10a4 4 0 014 4v10a4 4 0 01-4 4H7a4 4 0 01-4-4V7a4 4 0 014-4zm5 5a4 4 0 100 8 4 4 0 000-8z" },
       { href: "/admin/media", label: "Media", icon: "M4 5h16v14H4V5zm3 10l3-4 3 3 2-2 3 3" },
     ],
   },

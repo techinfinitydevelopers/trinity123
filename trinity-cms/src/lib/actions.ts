@@ -309,6 +309,15 @@ export async function deleteCountryAction(id: string): Promise<ActionResult> {
   try { await requireAdminRole(); await db.country.delete({ where: { id } }); revalidateSite(); return { ok: true }; } catch (e) { return fail(e); }
 }
 
+/* ---------- instagram ---------- */
+export async function disconnectInstagramAction() {
+  await requireAdminRole();
+  const { igDisconnect } = await import("@/lib/instagram");
+  await igDisconnect();
+  revalidatePath("/admin/instagram");
+  revalidatePath("/");
+}
+
 /* ---------- chatbot RAG index (removable) ---------- */
 export async function rebuildChatIndexAction(): Promise<ActionResult & { total?: number; embedded?: number; removed?: number }> {
   try {

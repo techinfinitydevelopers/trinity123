@@ -1,0 +1,15 @@
+/* The reels shown in "Real Stories" while no Instagram account is connected (Admin → Instagram). Up to five.
+
+   1. REEL_FILES: the reels' video files, kept on the site (copy each .mp4 into public/reels/ and list it here).
+      These autoplay on the site, muted, while on screen. This is the best option without a connection.
+   2. REEL_LINKS: reel addresses (Instagram: open the reel, Share, Copy link). They are shown with Instagram's own
+      player, which cannot autoplay, so a visitor taps to play. Only used when REEL_FILES is empty.
+
+   Once an account is connected, its latest reels replace both lists. */
+export const REEL_FILES: { src: string; poster?: string }[] = [
+  // { src: "/reels/reel-1.mp4", poster: "/reels/reel-1.jpg" },
+];
+
+export const REEL_LINKS: string[] = [
+  "https://www.instagram.com/reel/DgPeAjXhx3B/",
+];
