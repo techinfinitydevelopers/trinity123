@@ -37,18 +37,27 @@ const embedUrl = (permalink: string) => { const base = permalink.split("?")[0]; 
 export async function getReels(limit = 5): Promise<Reel[]> {
   const c = await loadConnection();
   if (!c) return [];
+  type Item = { id: string; media_type: string; media_product_type?: string; media_url?: string; thumbnail_url?: string; permalink: string };
+  const out: Reel[] = [];
   try {
     const fields = "id,media_type,media_product_type,media_url,thumbnail_url,permalink";
-    const res = await fetch(`${GRAPH}/${c.igUserId}/media?fields=${fields}&limit=50&access_token=${encodeURIComponent(c.token)}`, { next: { revalidate: 3600 } });
-    if (!res.ok) { console.error("[instagram] media", res.status); return []; }
-    const j = (await res.json()) as { data?: { id: string; media_type: string; media_product_type?: string; media_url?: string; thumbnail_url?: string; permalink: string }[] };
-    return (j.data ?? [])
-      .filter((m) => (m.media_type === "VIDEO" || m.media_product_type === "REELS") && !!m.permalink)
-      .slice(0, limit)
-      .map((m): Reel => m.media_url
-        ? { id: m.id, kind: "video", src: m.media_url, poster: m.thumbnail_url ?? "", permalink: m.permalink, caption: "" }
-        : { id: m.id, kind: "embed", src: embedUrl(m.permalink), poster: m.thumbnail_url ?? "", permalink: m.permalink, caption: "" });
-  } catch { return []; }
+    /* A page of posts mixes photos, carousels and reels, so the newest page may hold only a few reels: keep turning pages (up to 5 x 100 posts) until there are enough. */
+    let url: string | undefined = `${GRAPH}/${c.igUserId}/media?fields=${fields}&limit=100&access_token=${encodeURIComponent(c.token)}`;
+    for (let page = 0; url && page < 5 && out.length < limit; page++) {
+      const res = await fetch(url, { next: { revalidate: 3600 } });
+      if (!res.ok) { console.error("[instagram] media", res.status); break; }
+      const j = (await res.json()) as { data?: Item[]; paging?: { next?: string } };
+      for (const m of j.data ?? []) {
+        if (out.length >= limit) break;
+        if (!(m.media_type === "VIDEO" || m.media_product_type === "REELS") || !m.permalink) continue;
+        out.push(m.media_url
+          ? { id: m.id, kind: "video", src: m.media_url, poster: m.thumbnail_url ?? "", permalink: m.permalink, caption: "" }
+          : { id: m.id, kind: "embed", src: embedUrl(m.permalink), poster: m.thumbnail_url ?? "", permalink: m.permalink, caption: "" });
+      }
+      url = j.paging?.next;
+    }
+  } catch { /* whatever was found so far is shown */ }
+  return out;
 }
 
 /* ---------- "Connect Instagram" (admin) ---------- */

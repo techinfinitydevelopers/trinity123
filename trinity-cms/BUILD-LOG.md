@@ -2119,3 +2119,5 @@ Still outstanding and not ours to do: `ANTHROPIC_API_KEY` is unset on Railway, s
 - 01/12: INSTAGRAM CONNECTED on production (account id typed in Admin → Instagram: Meta does not name the account for a system-user token). Production then showed only 2 reels: `getReels` kept only
   VIDEO items WITH a `media_url`, and Instagram omits media_url for reels with licensed music. Now any VIDEO/REELS item counts: with media_url → autoplaying `video`; without → `embed` (Instagram's player,
   tap to play, via `embedUrl(permalink)`); IMAGE/CAROUSEL skipped; limit=50 fetched, newest `limit` kept (home asks for 12). Verified with a mock Graph API (video + two embeds from a mixed list).
+- 01/12 (after the first production run): the strip showed only 3 reels — one page of posts (photos/carousels/reels mixed) held just 3. `getReels` now keeps turning pages (limit=100, up to 5 pages via
+  `paging.next`) until it has `limit` reels. Verified with a 3-page mock (5 reels collected: 1 video, 4 embeds, photos/carousels skipped).
