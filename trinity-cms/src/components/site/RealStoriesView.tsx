@@ -121,7 +121,7 @@ export default function RealStoriesView({ reels }: { reels: Reel[] }) {
     <section className={`rs${act ? " rs--hold" : ""}`} aria-labelledby="rs-title" ref={sec}>
       <div className="rs__head">
         <p className="rs__kicker">Real stories</p>
-        <h2 className="rs__title" id="rs-title">Watch real student stories</h2>
+        <h2 className="rs__title" id="rs-title">TSA Stories in Motion</h2>
         <p className="rs__sub">Reels from the Trinity community, straight from our Instagram.</p>
       </div>
       <div className="rs__stage">
