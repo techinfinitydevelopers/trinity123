@@ -29,19 +29,25 @@ async function loadConnection(): Promise<{ token: string; igUserId: string } | n
   return token && igUserId ? { token, igUserId } : null;
 }
 
-/** The newest reels (video posts) of the connected account. */
+/* Instagram's player address for a reel/post link ("https://www.instagram.com/reel/XXXX/?igsh=…" → ".../reel/XXXX/embed/"). */
+const embedUrl = (permalink: string) => { const base = permalink.split("?")[0]; return (base.endsWith("/") ? base : base + "/") + "embed/"; };
+
+/** The newest reels (video posts) of the connected account. A reel whose video file Instagram hands over plays on the site by itself; one it does not
+ *  (typically a reel with licensed music has no media_url) is shown with Instagram's own player instead, so the strip still holds the latest reels. */
 export async function getReels(limit = 5): Promise<Reel[]> {
   const c = await loadConnection();
   if (!c) return [];
   try {
     const fields = "id,media_type,media_product_type,media_url,thumbnail_url,permalink";
-    const res = await fetch(`${GRAPH}/${c.igUserId}/media?fields=${fields}&limit=30&access_token=${encodeURIComponent(c.token)}`, { next: { revalidate: 3600 } });
+    const res = await fetch(`${GRAPH}/${c.igUserId}/media?fields=${fields}&limit=50&access_token=${encodeURIComponent(c.token)}`, { next: { revalidate: 3600 } });
     if (!res.ok) { console.error("[instagram] media", res.status); return []; }
-    const j = (await res.json()) as { data?: { id: string; media_type: string; media_url?: string; thumbnail_url?: string; permalink: string }[] };
+    const j = (await res.json()) as { data?: { id: string; media_type: string; media_product_type?: string; media_url?: string; thumbnail_url?: string; permalink: string }[] };
     return (j.data ?? [])
-      .filter((m) => m.media_type === "VIDEO" && !!m.media_url)
+      .filter((m) => (m.media_type === "VIDEO" || m.media_product_type === "REELS") && !!m.permalink)
       .slice(0, limit)
-      .map((m) => ({ id: m.id, kind: "video" as const, src: m.media_url!, poster: m.thumbnail_url ?? "", permalink: m.permalink, caption: "" }));
+      .map((m): Reel => m.media_url
+        ? { id: m.id, kind: "video", src: m.media_url, poster: m.thumbnail_url ?? "", permalink: m.permalink, caption: "" }
+        : { id: m.id, kind: "embed", src: embedUrl(m.permalink), poster: m.thumbnail_url ?? "", permalink: m.permalink, caption: "" });
   } catch { return []; }
 }
 

@@ -2116,3 +2116,6 @@ Still outstanding and not ours to do: `ANTHROPIC_API_KEY` is unset on Railway, s
   (REEL_FILES, copy .mp4 into public/reels/) or the Instagram API token (getReels → media_url); both already autoplay muted in this strip.
 - 01/12 (card UI, 2nd pass): Real Stories cards are true 9:16 reel shape (desktop ~274×486, phone ~258×458). Instagram's player letterboxes a reel in a wider box (black side bars + its own likes/footer):
   the iframe is 150% wide, centred (left -25%) and cropped top 68px / bottom, so the video fills the card; bottom shade + "@trinity.study.abroad" label, cleaner badge/play, calmer hover (lift only).
+- 01/12: INSTAGRAM CONNECTED on production (account id typed in Admin → Instagram: Meta does not name the account for a system-user token). Production then showed only 2 reels: `getReels` kept only
+  VIDEO items WITH a `media_url`, and Instagram omits media_url for reels with licensed music. Now any VIDEO/REELS item counts: with media_url → autoplaying `video`; without → `embed` (Instagram's player,
+  tap to play, via `embedUrl(permalink)`); IMAGE/CAROUSEL skipped; limit=50 fetched, newest `limit` kept (home asks for 12). Verified with a mock Graph API (video + two embeds from a mixed list).
