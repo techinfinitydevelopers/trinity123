@@ -96,6 +96,31 @@ export default function RealStoriesView({ reels }: { reels: Reel[] }) {
     return () => cancelAnimationFrame(raf);
   }, [reels]);
 
+  /* Arrows: slide the strip by about one card (dir -1 = back to the left, 1 = on to the right) by moving the running animation; with reduced motion the row is scrolled instead. */
+  const nudge = (dir: 1 | -1) => {
+    const track = sec.current?.querySelector<HTMLElement>(".rs__track");
+    const first = track?.querySelector<HTMLElement>(".rs__card");
+    if (!track || !first) return;
+    const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+    const step = first.offsetWidth + gap;
+    const anim = track.getAnimations()[0];
+    if (!anim) { track.scrollBy({ left: dir * step, behavior: "smooth" }); return; }
+    const dur = Number(anim.effect?.getComputedTiming().duration) || 0;
+    const dist = track.offsetWidth / 2 + gap / 2; // the distance one full loop travels
+    if (!dur || !dist) return;
+    const sign = (DIRECTION === "ltr" ? 1 : -1) * -dir; // content moves right (ltr time forward) when going back
+    const from = Number(anim.currentTime) || 0;
+    const delta = sign * (step / dist) * dur;
+    const t0 = performance.now();
+    const run = (now: number) => {
+      const p = Math.min(1, (now - t0) / 450);
+      const e = 1 - Math.pow(1 - p, 3);
+      anim.currentTime = (((from + delta * e) % dur) + dur) % dur + dur;
+      if (p < 1) requestAnimationFrame(run);
+    };
+    requestAnimationFrame(run);
+  };
+
   const tap =(v: HTMLVideoElement, id: string) => {
     if (v.paused) { delete v.dataset.hand; v.play().catch(() => {}); setPaused((p) => ({ ...p, [id]: false })); }
     else { v.dataset.hand = "1"; v.pause(); setPaused((p) => ({ ...p, [id]: true })); }
@@ -135,11 +160,15 @@ export default function RealStoriesView({ reels }: { reels: Reel[] }) {
         <h2 className="rs__title" id="rs-title">TSA Stories in Motion</h2>
         <p className="rs__sub">Latest posts from the Trinity community, straight from our Instagram.</p>
       </div>
-      <div className="rs__stage">
-        <div className={`rs__track rs__track--${DIRECTION}`} style={{ ["--n" as string]: list.length }}>
-          {list.map((r) => card(r, 0))}
-          {list.map((r) => card(r, 1))}
+      <div className="rs__wrap">
+        <button type="button" className="rs__arrow rs__arrow--prev" aria-label="Previous posts" onClick={() => nudge(-1)}><i className="fas fa-chevron-left" aria-hidden="true" /></button>
+        <div className="rs__stage">
+          <div className={`rs__track rs__track--${DIRECTION}`} style={{ ["--n" as string]: list.length }}>
+            {list.map((r) => card(r, 0))}
+            {list.map((r) => card(r, 1))}
+          </div>
         </div>
+        <button type="button" className="rs__arrow rs__arrow--next" aria-label="Next posts" onClick={() => nudge(1)}><i className="fas fa-chevron-right" aria-hidden="true" /></button>
       </div>
       <div className="rs__foot">
         {act ? <button type="button" className="rs__resume" onClick={() => setAct(null)}><i className="fas fa-redo-alt" aria-hidden="true" />Back to the strip</button> : <span className="rs__hint">Tap a post to open it on Instagram · the strip pauses when you hover</span>}
