@@ -88,3 +88,13 @@ html body .rs a.rs__follow{color:#fff}
 .rs__track .rs__mute{z-index:6}
 @media (max-width:640px){.rs__track{padding:30px var(--gap) 38px}.rs__who{font-size:.74rem}}
 @media (prefers-reduced-motion:reduce){.rs__track>.rs__card,.rs__track>.rs__card:hover{transform:none}}
+
+/* ---- Photo posts (client wants posts, not reels): 4:5 cards, the picture fills the card ---- */
+.rs__track>.rs__card--post{aspect-ratio:4/5}
+.rs__shot{position:absolute;inset:0;display:block}
+.rs__shot img{width:100%;height:100%;object-fit:cover;display:block}
+/* posts: the whole picture is shown (4:5), the account pill sits under it instead of covering it */
+.rs__track>.rs__card.rs__card--post{aspect-ratio:auto;background:#fff;display:flex;flex-direction:column}
+.rs__track>.rs__card--post::after{content:none!important}
+.rs__card--post .rs__shot{position:relative;inset:auto;aspect-ratio:4/5;flex:0 0 auto}
+.rs__card--post .rs__pill{position:static;margin:10px;background:#f1f5fb;box-shadow:none}

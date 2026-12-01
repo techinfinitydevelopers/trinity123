@@ -60,6 +60,29 @@ export async function getReels(limit = 5): Promise<Reel[]> {
   return out;
 }
 
+/** The newest photo / carousel posts of the connected account (reels and other videos are skipped). A carousel shows its first picture. */
+export async function getPosts(limit = 12): Promise<Reel[]> {
+  const c = await loadConnection();
+  if (!c) return [];
+  type Item = { id: string; media_type: string; media_url?: string; permalink: string; caption?: string };
+  const out: Reel[] = [];
+  try {
+    let url: string | undefined = `${GRAPH}/${c.igUserId}/media?fields=id,media_type,media_url,permalink,caption&limit=100&access_token=${encodeURIComponent(c.token)}`;
+    for (let page = 0; url && page < 5 && out.length < limit; page++) {
+      const res = await fetch(url, { next: { revalidate: 3600 } });
+      if (!res.ok) { console.error("[instagram] media", res.status); break; }
+      const j = (await res.json()) as { data?: Item[]; paging?: { next?: string } };
+      for (const m of j.data ?? []) {
+        if (out.length >= limit) break;
+        if (!(m.media_type === "IMAGE" || m.media_type === "CAROUSEL_ALBUM") || !m.media_url || !m.permalink) continue;
+        out.push({ id: m.id, kind: "image", src: m.media_url, poster: "", permalink: m.permalink, caption: (m.caption ?? "").slice(0, 140) });
+      }
+      url = j.paging?.next;
+    }
+  } catch { /* whatever was found so far is shown */ }
+  return out;
+}
+
 /* ---------- "Connect Instagram" (admin) ---------- */
 export const igConfigured = () => !!(process.env.INSTAGRAM_APP_ID && process.env.INSTAGRAM_APP_SECRET && process.env.INSTAGRAM_CONFIG_ID);
 export const igRedirectUri = () => `${(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "")}/api/instagram/callback`;

@@ -103,6 +103,17 @@ export default function RealStoriesView({ reels }: { reels: Reel[] }) {
 
   const card = (r: Reel, copy: number) => {
     const key = `${r.id}:${copy}`;
+    if (r.kind === "image") {
+      return (
+        <figure key={key} className="rs__card rs__card--post" aria-hidden={copy > 0 || undefined}>
+          <a className="rs__shot" href={r.permalink} target="_blank" rel="noopener noreferrer" tabIndex={copy > 0 ? -1 : undefined} aria-label={r.caption || "Open this post on Instagram"}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={r.src} alt={r.caption || "Trinity Study Abroad Instagram post"} loading="lazy" decoding="async" />
+          </a>
+          <Pill r={r} hidden={copy > 0} />
+        </figure>
+      );
+    }
     if (r.kind === "embed") return <EmbedCard key={key} r={r} hidden={copy > 0} active={act === key} onPlay={() => setAct(key)} />;
     return (
       <figure key={key} className="rs__card" aria-hidden={copy > 0 || undefined}>
@@ -122,7 +133,7 @@ export default function RealStoriesView({ reels }: { reels: Reel[] }) {
       <div className="rs__head">
         <p className="rs__kicker">Real stories</p>
         <h2 className="rs__title" id="rs-title">TSA Stories in Motion</h2>
-        <p className="rs__sub">Reels from the Trinity community, straight from our Instagram.</p>
+        <p className="rs__sub">Latest posts from the Trinity community, straight from our Instagram.</p>
       </div>
       <div className="rs__stage">
         <div className={`rs__track rs__track--${DIRECTION}`} style={{ ["--n" as string]: list.length }}>
@@ -131,7 +142,7 @@ export default function RealStoriesView({ reels }: { reels: Reel[] }) {
         </div>
       </div>
       <div className="rs__foot">
-        {act ? <button type="button" className="rs__resume" onClick={() => setAct(null)}><i className="fas fa-redo-alt" aria-hidden="true" />Back to the strip</button> : <span className="rs__hint">Tap a reel to play · the strip pauses when you hover</span>}
+        {act ? <button type="button" className="rs__resume" onClick={() => setAct(null)}><i className="fas fa-redo-alt" aria-hidden="true" />Back to the strip</button> : <span className="rs__hint">Tap a post to open it on Instagram · the strip pauses when you hover</span>}
         <a className="rs__follow" href="https://www.instagram.com/trinity.study.abroad/" target="_blank" rel="noopener noreferrer"><i className="fab fa-instagram" aria-hidden="true" />Follow @trinity.study.abroad</a>
       </div>
     </section>

@@ -2121,3 +2121,5 @@ Still outstanding and not ours to do: `ANTHROPIC_API_KEY` is unset on Railway, s
   tap to play, via `embedUrl(permalink)`); IMAGE/CAROUSEL skipped; limit=50 fetched, newest `limit` kept (home asks for 12). Verified with a mock Graph API (video + two embeds from a mixed list).
 - 01/12 (after the first production run): the strip showed only 3 reels — one page of posts (photos/carousels/reels mixed) held just 3. `getReels` now keeps turning pages (limit=100, up to 5 pages via
   `paging.next`) until it has `limit` reels. Verified with a 3-page mock (5 reels collected: 1 video, 4 embeds, photos/carousels skipped).
+
+- 2026-12-01 Real Stories UI pass 3 (8811f25, pushed, client-confirmed good): spotlight carousel (centre card scales via --k set per frame), bottom pill with account + reel link, roomier strip. Local DB has no IG token so local shows the 11 embed links; production uses the API (autoplay videos).
