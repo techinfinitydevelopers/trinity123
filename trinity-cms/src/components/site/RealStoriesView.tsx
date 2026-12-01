@@ -12,6 +12,16 @@ import "@/styles/real-stories.css";
 const MAX = 12;
 const DIRECTION: "ltr" | "rtl" = "ltr"; // "ltr": cards travel from the left towards the right
 
+function Pill({ r, hidden }: { r: Reel; hidden: boolean }) {
+  return (
+    <a className="rs__pill" href={r.permalink} target="_blank" rel="noopener noreferrer" tabIndex={hidden ? -1 : undefined} aria-label="Open this reel on Instagram">
+      <span className="rs__ava"><i className="fab fa-instagram" aria-hidden="true" /></span>
+      <span className="rs__who">Trinity Study Abroad</span>
+      <span className="rs__go"><i className="fas fa-external-link-alt" aria-hidden="true" /></span>
+    </a>
+  );
+}
+
 function EmbedCard({ r, active, onPlay, hidden }: { r: Reel; active: boolean; onPlay: () => void; hidden: boolean }) {
   const box = useRef<HTMLElement>(null);
   const [near, setNear] = useState(false);
@@ -33,6 +43,7 @@ function EmbedCard({ r, active, onPlay, hidden }: { r: Reel; active: boolean; on
           <span className="rs__play"><i /></span>
         </button>
       ) : null}
+      {!active ? <Pill r={r} hidden={hidden} /> : null}
     </figure>
   );
 }
@@ -61,7 +72,31 @@ export default function RealStoriesView({ reels }: { reels: Reel[] }) {
     return () => io.disconnect();
   }, [reels]);
 
-  const tap = (v: HTMLVideoElement, id: string) => {
+  /* The card nearest the middle grows a little (spotlight); the others taper off. */
+  useEffect(() => {
+    const root = sec.current;
+    if (!root || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const stage = root.querySelector<HTMLElement>(".rs__stage");
+    if (!stage) return;
+    const cards = Array.from(root.querySelectorAll<HTMLElement>(".rs__track > .rs__card"));
+    let raf = 0;
+    const tick = () => {
+      const sr = stage.getBoundingClientRect();
+      const mid = sr.left + sr.width / 2;
+      for (const c of cards) {
+        const r = c.getBoundingClientRect();
+        const d = Math.abs(r.left + r.width / 2 - mid) / (r.width * 1.3);
+        const k = Math.max(0, 1 - d);
+        c.style.setProperty("--k", k.toFixed(3));
+        c.style.zIndex = k > 0.5 ? "2" : "";
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [reels]);
+
+  const tap =(v: HTMLVideoElement, id: string) => {
     if (v.paused) { delete v.dataset.hand; v.play().catch(() => {}); setPaused((p) => ({ ...p, [id]: false })); }
     else { v.dataset.hand = "1"; v.pause(); setPaused((p) => ({ ...p, [id]: true })); }
   };
@@ -76,6 +111,7 @@ export default function RealStoriesView({ reels }: { reels: Reel[] }) {
         <button type="button" className="rs__mute" aria-label={sound[key] ? "Mute" : "Unmute"} tabIndex={copy > 0 ? -1 : undefined} onClick={() => setSound((m) => ({ ...m, [key]: !m[key] }))}>
           <i className={sound[key] ? "fas fa-volume-up" : "fas fa-volume-mute"} aria-hidden="true" />
         </button>
+        <Pill r={r} hidden={copy > 0} />
         {paused[key] ? <span className="rs__play rs__play--idle" aria-hidden="true"><i /></span> : null}
       </figure>
     );

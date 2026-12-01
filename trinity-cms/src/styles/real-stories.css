@@ -72,3 +72,19 @@ html body .rs a.rs__follow{color:#fff}
 /* Instagram's player letterboxes a 9:16 reel inside a wider box (black side bars). Making the iframe 150% wide and centring it pushes those bars outside the card,
    so the video fills the whole 9:16 card. The 68 px header on top and the likes/footer below stay cropped. */
 .rs__track>.rs__card--embed iframe{width:150%;left:-25%;top:-68px;height:calc(100% + 68px + 190px)}
+
+/* ---- Third pass (spotlight carousel reference): centre card grows, bottom pill with account + link, roomier strip ---- */
+.rs__stage{margin:28px 0 18px}
+.rs__track{padding:44px var(--gap) 52px;align-items:center}
+.rs__track>.rs__card{transform:scale(calc(.94 + var(--k,0) * .14));transition:box-shadow .35s;transform-origin:center}
+.rs__track>.rs__card:hover{transform:scale(calc(.94 + var(--k,0) * .14))}
+.rs__track>.rs__card:not(.is-on)::before{content:none}
+.rs__track>.rs__card:not(.is-on)::after{height:30%}
+.rs__pill{position:absolute;left:10px;right:10px;bottom:10px;z-index:6;display:flex;align-items:center;gap:9px;padding:6px 6px 6px 7px;border-radius:99px;background:rgba(255,255,255,.94);color:#07142e;text-decoration:none;box-shadow:0 8px 22px rgba(0,0,0,.28)}
+.rs__ava{flex:0 0 auto;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:1rem;background:linear-gradient(45deg,#f9a03c,#e1306c 55%,#833ab4)}
+.rs__who{flex:1;min-width:0;font:600 .8rem/1.15 var(--font-b,Inter),sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rs__go{flex:0 0 auto;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#07142e;color:#fff;font-size:.78rem;transition:transform .25s}
+.rs__pill:hover .rs__go{transform:scale(1.1)}
+.rs__track .rs__mute{z-index:6}
+@media (max-width:640px){.rs__track{padding:30px var(--gap) 38px}.rs__who{font-size:.74rem}}
+@media (prefers-reduced-motion:reduce){.rs__track>.rs__card,.rs__track>.rs__card:hover{transform:none}}
