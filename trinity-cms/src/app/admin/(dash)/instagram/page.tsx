@@ -1,6 +1,6 @@
 import { requireAdminPage } from "@/lib/auth";
 import { PageHeader } from "@/components/admin/ui";
-import { igStatus, igRedirectUri, igLastDebug, igHasPending } from "@/lib/instagram";
+import { igStatus, igRedirectUri, igLastDebug, igHasPending, igLastCheck } from "@/lib/instagram";
 import { disconnectInstagramAction, connectInstagramByIdAction } from "@/lib/actions";
 
 export const metadata = { title: "Instagram" };
@@ -15,7 +15,7 @@ const ERR: Record<string, string> = {
 
 export default async function InstagramPage({ searchParams }: { searchParams: Promise<{ connected?: string; error?: string }> }) {
   await requireAdminPage();
-  const [st, q, dbg, pending] = await Promise.all([igStatus(), searchParams, igLastDebug(), igHasPending()]);
+  const [st, q, dbg, pending, chk] = await Promise.all([igStatus(), searchParams, igLastDebug(), igHasPending(), igLastCheck()]);
   return (
     <>
       <PageHeader title="Instagram" sub="Show your newest Instagram posts and reels in the home page's Real Stories section." />
@@ -28,6 +28,12 @@ export default async function InstagramPage({ searchParams }: { searchParams: Pr
             <summary className="cursor-pointer font-semibold">Details for the developer (no passwords or tokens)</summary>
             <pre className="mt-2 max-h-80 overflow-auto whitespace-pre-wrap break-all">{JSON.stringify(dbg, null, 2)}</pre>
           </details>
+        ) : null}
+
+        {chk ? (
+          <p className={`rounded-lg p-3 text-[13px] ${chk.ok ? "bg-green-50 text-green-700" : "bg-amber-50 text-amber-800"}`}>
+            <b>Last check of your posts:</b> {new Date(chk.at).toLocaleString("en-IN")} — {chk.ok ? `${chk.count} posts found.` : `no posts: ${chk.note}.`}
+          </p>
         ) : null}
 
         {!st.connected && pending ? (

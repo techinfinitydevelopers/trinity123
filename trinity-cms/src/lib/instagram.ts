@@ -60,17 +60,48 @@ export async function getReels(limit = 5): Promise<Reel[]> {
   return out;
 }
 
-/** The newest photo / carousel posts of the connected account (reels and other videos are skipped). A carousel shows its first picture. */
+/* What the last attempt to read the posts saw (never contains a token) + the last good set of posts, kept so one failed call
+   (Meta hiccup, rate limit) does not drop the home page back to the plain profile box. */
+const CHECK_KEY = "instagramCheck", POSTS_KEY = "instagramPosts";
+const STALE_MS = 5 * 24 * 3600 * 1000; // Instagram picture links stop working after a few days
+type Check = { at: number; ok: boolean; note: string; count: number };
+const saveSetting = async (key: string, value: unknown) => { try { await db.setting.upsert({ where: { key }, update: { value: value as never }, create: { key, value: value as never } }); } catch { /* ignore */ } };
+export async function igLastCheck(): Promise<Check | null> {
+  try { return ((await db.setting.findUnique({ where: { key: CHECK_KEY } }))?.value as Check | null) ?? null; } catch { return null; }
+}
+
+/** The newest photo / carousel posts of the connected account (reels and other videos are skipped). A carousel shows its first picture.
+ *  If Instagram cannot be reached, the last good set (up to 5 days old) is shown instead. */
 export async function getPosts(limit = 12): Promise<Reel[]> {
   const c = await loadConnection();
-  if (!c) return [];
+  const done = async (out: Reel[], note: string): Promise<Reel[]> => {
+    if (out.length) {
+      await saveSetting(POSTS_KEY, { at: Date.now(), posts: out });
+      await saveSetting(CHECK_KEY, { at: Date.now(), ok: true, note, count: out.length } satisfies Check);
+      return out;
+    }
+    await saveSetting(CHECK_KEY, { at: Date.now(), ok: false, note, count: 0 } satisfies Check);
+    try {
+      const row = await db.setting.findUnique({ where: { key: POSTS_KEY } });
+      const v = row?.value as { at?: number; posts?: Reel[] } | null | undefined;
+      if (v?.posts?.length && v.at && Date.now() - v.at < STALE_MS) return v.posts.slice(0, limit);
+    } catch { /* nothing kept */ }
+    return [];
+  };
+  if (!c) return done([], "no Instagram connection is saved");
   type Item = { id: string; media_type: string; media_url?: string; permalink: string; caption?: string };
   const out: Reel[] = [];
+  let note = "ok";
   try {
     let url: string | undefined = `${GRAPH}/${c.igUserId}/media?fields=id,media_type,media_url,permalink,caption&limit=100&access_token=${encodeURIComponent(c.token)}`;
     for (let page = 0; url && page < 5 && out.length < limit; page++) {
       const res = await fetch(url, { next: { revalidate: 3600 } });
-      if (!res.ok) { console.error("[instagram] media", res.status); break; }
+      if (!res.ok) {
+        const e = (await res.json().catch(() => ({}))) as { error?: { code?: number; message?: string } };
+        note = `Instagram answered ${res.status}${e.error ? ` (code ${e.error.code}: ${String(e.error.message).slice(0, 160)})` : ""}`;
+        console.error("[instagram] media", res.status, e.error?.code);
+        break;
+      }
       const j = (await res.json()) as { data?: Item[]; paging?: { next?: string } };
       for (const m of j.data ?? []) {
         if (out.length >= limit) break;
@@ -79,8 +110,9 @@ export async function getPosts(limit = 12): Promise<Reel[]> {
       }
       url = j.paging?.next;
     }
-  } catch { /* whatever was found so far is shown */ }
-  return out;
+    if (!out.length && note === "ok") note = "Instagram answered, but the newest posts hold no photo or carousel (only reels/videos)";
+  } catch (err) { note = `could not reach Instagram: ${String(err).slice(0, 120)}`; }
+  return done(out, note);
 }
 
 /* ---------- "Connect Instagram" (admin) ---------- */
