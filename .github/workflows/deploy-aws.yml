@@ -1,0 +1,45 @@
+# Deploys main to the client's AWS server over SSH, but only after the CI workflow (types, build, performance
+# budget) has passed on that commit. Railway no longer serves the live site.
+#
+# Needs three repository secrets (Settings > Secrets and variables > Actions):
+#   AWS_HOST     server IP
+#   AWS_USER     SSH user (admin)
+#   AWS_SSH_KEY  private key of a dedicated deploy key (its public half is in the server's ~/.ssh/authorized_keys)
+# Manual run: Actions tab > Deploy to AWS > Run workflow.
+
+name: Deploy to AWS
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-aws
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Set up SSH
+        env:
+          AWS_HOST: ${{ secrets.AWS_HOST }}
+          AWS_SSH_KEY: ${{ secrets.AWS_SSH_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$AWS_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H "$AWS_HOST" >> ~/.ssh/known_hosts
+
+      - name: Deploy
+        env:
+          AWS_HOST: ${{ secrets.AWS_HOST }}
+          AWS_USER: ${{ secrets.AWS_USER }}
+        run: |
+          ssh -i ~/.ssh/deploy_key -o ServerAliveInterval=30 "$AWS_USER@$AWS_HOST" \
+            'bash /var/www/trinity/trinity-cms/scripts/deploy-aws.sh'
