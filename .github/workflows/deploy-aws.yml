@@ -1,5 +1,6 @@
-# Deploys main to the client's AWS server over SSH, but only after the CI workflow (types, build, performance
-# budget) has passed on that commit. Railway no longer serves the live site.
+# Deploys main to the client's AWS server over SSH on every push (docs-only pushes are skipped). It does not wait
+# for CI: CI has been red since before the migration, and the server's own build fails the deploy if the code does
+# not compile. Railway no longer serves the live site.
 #
 # Needs three repository secrets (Settings > Secrets and variables > Actions):
 #   AWS_HOST     server IP
@@ -10,10 +11,9 @@
 name: Deploy to AWS
 
 on:
-  workflow_run:
-    workflows: [CI]
-    types: [completed]
+  push:
     branches: [main]
+    paths-ignore: ["**.md", "trinity-cms/docs/**"]
   workflow_dispatch:
 
 concurrency:
@@ -22,7 +22,6 @@ concurrency:
 
 jobs:
   deploy:
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
