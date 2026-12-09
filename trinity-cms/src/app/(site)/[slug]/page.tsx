@@ -16,8 +16,9 @@ export async function generateStaticParams() {
   return slugs.filter((s) => s.slug !== "home").map((s) => ({ slug: s.slug }));
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { slug } = await params;
+  const sp = await searchParams;
   const [p, s] = await Promise.all([getPage(slug), getAllSettings()]);
   if (!p) return {};
   const base = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
@@ -27,6 +28,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: p.seoDesc ?? undefined,
     // Self-canonical ignoring the query string, so /blog?tag=Visa does not compete with /blog.
     alternates: { canonical: `${base}/${slug}` },
+    // Filtered views (/blog?tag=Visa) duplicate /blog: keep them out of the index (SEO "dynamic URLs").
+    ...(sp?.tag ? { robots: { index: false, follow: true } } : {}),
     openGraph: { images: [image] },
     twitter: { card: "summary_large_image", images: [image] },
   };
