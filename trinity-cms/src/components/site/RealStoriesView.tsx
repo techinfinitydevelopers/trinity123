@@ -10,6 +10,18 @@ import "@/styles/real-stories.css";
      site autoplay that player, so it starts on a tap — and the strip holds still while it plays.
    The player is only mounted while its card is near the screen (a strip of eleven reels would otherwise load twenty-two Instagram players). */
 const MAX = 12;
+
+/* Instagram serves these photos at 1638x2048 (~500 KB each); the cards show them at about 260x320. Going through
+   the Next image optimiser (WebP, 640 px wide, cached for 30 days) cuts the five visible photos from ~2.4 MB to a
+   few hundred KB. Only Instagram/Facebook CDN hosts, which next.config.ts allow-lists; anything else, and any
+   failure of the optimiser, falls back to the original address (see onError below). */
+const igThumb = (u: string) => {
+  try {
+    const h = new URL(u).hostname;
+    if (!/(^|\.)(cdninstagram\.com|fbcdn\.net)$/.test(h)) return u;
+    return `/_next/image?url=${encodeURIComponent(u)}&w=640&q=60`;
+  } catch { return u; }
+};
 const DIRECTION: "ltr" | "rtl" = "ltr"; // "ltr": cards travel from the left towards the right
 
 function Pill({ r, hidden }: { r: Reel; hidden: boolean }) {
@@ -133,7 +145,13 @@ export default function RealStoriesView({ reels }: { reels: Reel[] }) {
         <figure key={key} className="rs__card rs__card--post" aria-hidden={copy > 0 || undefined}>
           <a className="rs__shot" href={r.permalink} target="_blank" rel="noopener noreferrer" tabIndex={copy > 0 ? -1 : undefined} aria-label={r.caption || "Open this post on Instagram"}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={r.src} alt={r.caption || "Trinity Study Abroad Instagram post"} loading="lazy" decoding="async" />
+            <img
+              src={igThumb(r.src)}
+              alt={r.caption || "Trinity Study Abroad Instagram post"}
+              loading="lazy"
+              decoding="async"
+              onError={(e) => { const el = e.currentTarget; if (el.src !== r.src) el.src = r.src; }}
+            />
           </a>
           <Pill r={r} hidden={copy > 0} />
         </figure>

@@ -28,7 +28,12 @@ const nextConfig: NextConfig = {
   /* The home landing photo comes from Unsplash; the optimiser re-encodes it as WebP at the size the
      screen needs (see tw-chrome.css) instead of the phone downloading a 2000 px JPEG. */
   images: {
-    remotePatterns: [{ protocol: "https", hostname: "images.unsplash.com" }],
+    remotePatterns: [
+      { protocol: "https", hostname: "images.unsplash.com" },
+      /* Real Stories: Instagram post photos, resized by the optimiser instead of shipping 1638x2048 originals. */
+      { protocol: "https", hostname: "**.cdninstagram.com" },
+      { protocol: "https", hostname: "**.fbcdn.net" },
+    ],
     qualities: [60, 75],
     minimumCacheTTL: 2592000,
   },
