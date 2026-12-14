@@ -18,11 +18,33 @@ export default function RichEditor({ value, onChange, compact }: { value: string
   const emit = () => { if (!ref.current) return; last.current = ref.current.innerHTML; onChange(last.current); };
   const cmd = (c: string, v?: string) => { ref.current?.focus(); document.execCommand(c, false, v); emit(); };
   const block = (tag: string) => cmd("formatBlock", tag);
-  const link = () => { const u = prompt("Link URL (https://…)"); if (u) cmd("createLink", u); };
+  /* The prompt steals the selection, so remember it and put it back. Without a selection createLink does
+     nothing at all, so a collapsed cursor gets the address itself as the link text. A bare "www.site.com" would
+     become a relative link to a page that does not exist, so it gets https:// in front. */
+  const link = () => {
+    const sel = window.getSelection();
+    const saved = sel && sel.rangeCount ? sel.getRangeAt(0).cloneRange() : null;
+    let u = (prompt("Link URL (https://…)") || "").trim();
+    if (!u) return;
+    if (!/^(https?:\/\/|\/|#|mailto:|tel:)/i.test(u)) u = "https://" + u;
+    ref.current?.focus();
+    if (saved && sel) { sel.removeAllRanges(); sel.addRange(saved); }
+    const external = /^https?:\/\//i.test(u);
+    const attrs = external ? ` target="_blank" rel="noopener"` : "";
+    if (!saved || saved.collapsed) {
+      const safe = u.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+      document.execCommand("insertHTML", false, `<a href="${safe}"${attrs}>${safe}</a>&nbsp;`);
+    } else {
+      document.execCommand("createLink", false, u);
+      if (external) ref.current?.querySelectorAll("a").forEach((a) => { if (!a.target) { a.target = "_blank"; a.rel = "noopener"; } });
+    }
+    emit();
+  };
 
   return (
     <div>
-      <div className="mb-2 flex flex-wrap items-center gap-0.5 rounded-xl border border-line bg-white p-1">
+      {/* Sticky: stays in view under the page's Save bar while a long post scrolls. */}
+      <div className="sticky top-[72px] z-20 mb-2 flex flex-wrap items-center gap-0.5 rounded-xl border border-line bg-white p-1 shadow-sm lg:top-[76px]">
         <B on={() => block("p")} title="Paragraph">¶</B>
         <B on={() => block("h2")} title="Heading 2">H2</B>
         <B on={() => block("h3")} title="Heading 3">H3</B>

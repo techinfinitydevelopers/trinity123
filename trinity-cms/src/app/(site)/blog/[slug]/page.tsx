@@ -8,6 +8,7 @@ import { getAllSettings } from "@/lib/settings-server";
 import { PostCardView, fmtDate } from "@/components/site/blocks/BlogList";
 import { getLabels } from "@/lib/labels";
 import { Marked } from "@/components/site/ui";
+import { fixBodyLinks } from "@/lib/blog-links";
 import { FLAG } from "@/components/site/ui";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -108,7 +109,7 @@ export default async function PostPage({ params }: Props) {
               </div>
             ) : null}
 
-            <div dangerouslySetInnerHTML={{ __html: post.body }} />
+            <div dangerouslySetInnerHTML={{ __html: fixBodyLinks(post.body) }} />
 
             <div style={{ marginTop: 44, background: "linear-gradient(135deg,var(--navy) 0%,var(--navy-2) 60%,var(--primary-2) 100%)", borderRadius: 26, padding: 32, position: "relative", overflow: "hidden" }}>
               <span style={{ position: "absolute", width: 220, height: 220, borderRadius: "50%", background: "var(--gold)", filter: "blur(90px)", opacity: 0.25, right: -70, top: -70 }} />

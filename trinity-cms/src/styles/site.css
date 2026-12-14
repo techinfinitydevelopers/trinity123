@@ -890,6 +890,9 @@ html.no-js [data-reveal]{opacity:1;transform:none}
 .post__intro{font-size:20px;line-height:1.7;color:var(--navy);font-weight:500;margin-bottom:34px}
 .post__body h2{font-size:clamp(1.5rem,2.4vw,2rem);font-weight:700;margin:48px 0 16px;letter-spacing:-.8px;scroll-margin-top:120px}
 .post__body p + p{margin-top:18px}
+/* Links typed into a post read as links: underlined, in the brand colour (the global rule has no underline). */
+.post__body p a,.post__body li a,.post__body blockquote a{color:var(--primary);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;font-weight:500}
+.post__body p a:hover,.post__body li a:hover,.post__body blockquote a:hover{color:var(--navy)}
 .post__body ul,.post__body ol{margin:18px 0;padding-left:26px;display:flex;flex-direction:column;gap:10px}
 .post__body ul{list-style:disc}.post__body ol{list-style:decimal}
 .post__body strong{color:var(--navy)}
