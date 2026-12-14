@@ -32,7 +32,7 @@ export function useMedia() {
 
 const PAGE = 48;
 
-export function MediaModal({ onPick, onClose }: { onPick: (url: string) => void; onClose: () => void }) {
+export function MediaModal({ onPick, onClose }: { onPick: (url: string, alt?: string) => void; onClose: () => void }) {
   const { items, folders, countries, loading, load, upload } = useMedia();
   const [q, setQ] = useState("");
   const [folder, setFolder] = useState("");
@@ -65,7 +65,7 @@ export function MediaModal({ onPick, onClose }: { onPick: (url: string) => void;
           {!loading && !items.length ? <p className="py-10 text-center text-[13px] text-ink-3">No images{folder ? ` in ${folder}` : ""}. Upload or drag files here.</p> : null}
           <div className="grid grid-cols-3 content-start gap-3 sm:grid-cols-4 md:grid-cols-6">
             {items.slice(0, shown).map((m) => (
-              <button key={m.id} type="button" onClick={() => onPick(m.url)} className="group overflow-hidden rounded-xl border border-line bg-canvas text-left transition hover:border-brand hover:shadow-card" title={m.filename}>
+              <button key={m.id} type="button" onClick={() => onPick(m.url, m.alt)} className="group overflow-hidden rounded-xl border border-line bg-canvas text-left transition hover:border-brand hover:shadow-card" title={m.filename}>
                 <div className="aspect-[4/3] bg-white"><img src={m.url} alt={m.alt} className="h-full w-full object-cover" loading="lazy" /></div>
                 <p className="truncate px-2 py-1.5 text-[11px] text-ink-2">{m.filename}</p>
               </button>

@@ -61,7 +61,7 @@ export default function RichEditor({ value, onChange, compact }: { value: string
         <B on={() => block("blockquote")} title="Quote">❝</B>
         <span className="mx-1 h-5 w-px bg-line" />
         <B on={link} title="Insert link">🔗</B>
-        <B on={() => setPick(true)} title="Insert image">🖼</B>
+        <B on={() => setPick(true)} title="Insert image (double-click an image in the post to edit its alt text)">🖼</B>
         <B on={() => cmd("removeFormat")} title="Clear formatting">Tx</B>
         <span className="ml-auto" />
         <B on={() => setSrc((s) => !s)} title="Toggle HTML source" active={src}>{"</>"}</B>
@@ -70,6 +70,12 @@ export default function RichEditor({ value, onChange, compact }: { value: string
         <textarea className="inp min-h-[320px] font-mono text-[12px] leading-5" value={value} onChange={(e) => { last.current = e.target.value; onChange(e.target.value); }} />
       ) : (
         <div ref={ref} className={`rte nice-scroll ${compact ? "min-h-[180px]" : ""}`} contentEditable suppressContentEditableWarning onInput={emit} onBlur={emit}
+          onDoubleClick={(e) => { /* double-click an image in the post to edit its alt text */
+            const im = e.target as HTMLElement;
+            if (im.tagName !== "IMG") return;
+            const a = prompt("Alt text for this image", im.getAttribute("alt") || "");
+            if (a !== null) { im.setAttribute("alt", a.trim()); emit(); }
+          }}
           onPaste={(e) => {
             e.preventDefault();
             /* Keep links, headings, bold and lists from a Google Doc / Word / web page (cleaned to the tags the post
@@ -81,7 +87,16 @@ export default function RichEditor({ value, onChange, compact }: { value: string
             emit();
           }} />
       )}
-      {pick ? <MediaModal onPick={(u) => { setPick(false); cmd("insertImage", u); }} onClose={() => setPick(false)} /> : null}
+      {pick ? <MediaModal onPick={(u, mediaAlt) => {
+        setPick(false);
+        /* Alt text describes the picture for Google and screen readers; the media library's alt is the default. */
+        const alt = prompt("Alt text for this image (describe it in a few words — important for SEO)", mediaAlt || "");
+        if (alt === null) return;
+        const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+        ref.current?.focus();
+        document.execCommand("insertHTML", false, `<img src="${esc(u)}" alt="${esc(alt.trim())}">`);
+        emit();
+      }} onClose={() => setPick(false)} /> : null}
     </div>
   );
 }

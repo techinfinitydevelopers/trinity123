@@ -20,3 +20,13 @@ export function fixBodyLinks(html: string): string {
     return `<a${next}>`;
   });
 }
+
+/* Images saved without alt text get the post title as a fallback, so none is ever empty for search engines. */
+export function fixBodyImages(html: string, fallback: string): string {
+  const safe = fallback.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+  return html.replace(/<img\b([^>]*)>/gi, (tag, attrs: string) => {
+    const m = attrs.match(/\salt\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+    if (!m) return `<img alt="${safe}"${attrs}>`;
+    return (m[1] ?? m[2] ?? "").trim() ? tag : tag.replace(m[0], ` alt="${safe}"`);
+  });
+}
