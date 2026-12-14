@@ -1,3 +1,4 @@
+import { localizeHref } from "./site-link";
 /* Links typed into a blog post in the admin editor are stored as plain HTML. Two things used to make them look
    "not clickable" on the live post: an address written without https:// (e.g. "www.site.com") is read as a
    relative link and lands on a 404, and an external link opened inside the same tab. This fixes both when the
@@ -13,6 +14,8 @@ export function fixBodyLinks(html: string): string {
       href = "https://" + href;
       next = next.replace(m[0], ` href="${href}"`);
     }
+    const local = localizeHref(href);
+    if (local !== href) { next = next.replace(/\shref\s*=\s*(?:"[^"]*"|'[^']*')/i, ` href="${local}"`).replace(/\starget\s*=\s*(?:"[^"]*"|'[^']*')/i, ""); href = local; }
     if (/^https?:\/\//i.test(href) && !/\starget\s*=/i.test(next)) next += ` target="_blank" rel="noopener"`;
     return `<a${next}>`;
   });

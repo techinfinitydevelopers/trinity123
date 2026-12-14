@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { MediaModal } from "./ImagePicker";
+import { cleanPastedHtml } from "./paste";
+import { localizeHref } from "@/lib/site-link";
 
 const B = ({ on, title, children, active }: { on: () => void; title: string; children: React.ReactNode; active?: boolean }) => (
   <button type="button" title={title} onMouseDown={(e) => { e.preventDefault(); on(); }} className={`grid h-8 min-w-8 place-items-center rounded-lg px-1.5 text-[13px] font-semibold transition hover:bg-brand-soft hover:text-brand ${active ? "bg-brand-soft text-brand" : "text-ink-2"}`}>{children}</button>
@@ -27,6 +29,7 @@ export default function RichEditor({ value, onChange, compact }: { value: string
     let u = (prompt("Link URL (https://…)") || "").trim();
     if (!u) return;
     if (!/^(https?:\/\/|\/|#|mailto:|tel:)/i.test(u)) u = "https://" + u;
+    u = localizeHref(u);
     ref.current?.focus();
     if (saved && sel) { sel.removeAllRanges(); sel.addRange(saved); }
     const external = /^https?:\/\//i.test(u);
@@ -67,7 +70,16 @@ export default function RichEditor({ value, onChange, compact }: { value: string
         <textarea className="inp min-h-[320px] font-mono text-[12px] leading-5" value={value} onChange={(e) => { last.current = e.target.value; onChange(e.target.value); }} />
       ) : (
         <div ref={ref} className={`rte nice-scroll ${compact ? "min-h-[180px]" : ""}`} contentEditable suppressContentEditableWarning onInput={emit} onBlur={emit}
-          onPaste={(e) => { e.preventDefault(); const t = e.clipboardData.getData("text/plain"); document.execCommand("insertText", false, t); emit(); }} />
+          onPaste={(e) => {
+            e.preventDefault();
+            /* Keep links, headings, bold and lists from a Google Doc / Word / web page (cleaned to the tags the post
+               style knows). Plain text only when the clipboard has no HTML. */
+            const html = e.clipboardData.getData("text/html");
+            const clean = html ? cleanPastedHtml(html) : "";
+            if (clean) document.execCommand("insertHTML", false, clean);
+            else document.execCommand("insertText", false, e.clipboardData.getData("text/plain"));
+            emit();
+          }} />
       )}
       {pick ? <MediaModal onPick={(u) => { setPick(false); cmd("insertImage", u); }} onClose={() => setPick(false)} /> : null}
     </div>
