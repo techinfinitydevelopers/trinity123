@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { absUrl } from "@/lib/site-link";
 import { getPage } from "@/lib/content";
 import { getAllSettings } from "@/lib/settings-server";
 import { BlockRenderer } from "@/components/site/blocks";
@@ -13,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const [p, s] = await Promise.all([getPage("home"), getAllSettings()]);
   const base = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
   // og:image must be absolute — WhatsApp and Facebook will not resolve a relative path.
-  const image = `${base}${p?.ogImage || s.site.logo}`;
+  const image = absUrl(p?.ogImage || s.site.logo, base);
   return {
     title: { absolute: p?.seoTitle || p?.title || "Home" },
     description: p?.seoDesc ?? undefined,

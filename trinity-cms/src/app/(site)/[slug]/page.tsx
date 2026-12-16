@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { absUrl } from "@/lib/site-link";
 import { notFound } from "next/navigation";
 import { getPage, getPageSlugs, getHiddenDestinations, getHomeWebinar } from "@/lib/content";
 import { withWebinar } from "@/lib/webinar-everywhere";
@@ -22,7 +23,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const [p, s] = await Promise.all([getPage(slug), getAllSettings()]);
   if (!p) return {};
   const base = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
-  const image = `${base}${p.ogImage || s.site.logo}`;
+  const image = absUrl(p.ogImage || s.site.logo, base);
   return {
     title: { absolute: p.seoTitle || p.title },
     description: p.seoDesc ?? undefined,

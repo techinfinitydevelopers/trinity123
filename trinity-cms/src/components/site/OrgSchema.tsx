@@ -1,4 +1,5 @@
 import type { ContactSettings, SiteSettings } from "@/lib/settings";
+import { absUrl } from "@/lib/site-link";
 
 /* One EducationalOrganization entity for the business itself, emitted site-wide.
    Blog posts and destination pages reference it by @id as their publisher, so Google sees a
@@ -18,7 +19,7 @@ export default function OrgSchema({ site, contact }: { site: SiteSettings; conta
         name: site.siteName,
         alternateName: "Trinity Study Abroad — a unit of Trinity Air Travel & Tours Pvt. Ltd.",
         url: `${base}/`,
-        logo: { "@type": "ImageObject", url: `${base}${site.logo}` },
+        logo: { "@type": "ImageObject", url: absUrl(site.logo, base) },
         description: site.footerText,
         foundingDate: "1982",
         email: contact.email,

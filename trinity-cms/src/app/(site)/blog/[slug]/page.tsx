@@ -1,5 +1,6 @@
 /* Blog post — canvas "Blog Post" layout: key takeaways, sticky TOC, sources, destinations grid, prev/next, topics. */
 import type { Metadata } from "next";
+import { absUrl } from "@/lib/site-link";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { CSSProperties } from "react";
@@ -52,7 +53,7 @@ export default async function PostPage({ params }: Props) {
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "BlogPosting", headline: post.title, description: post.excerpt, image: post.coverImage ? `${base()}${post.coverImage}` : undefined,
+        "@type": "BlogPosting", headline: post.title, description: post.excerpt, image: post.coverImage ? absUrl(post.coverImage, base()) : undefined,
         datePublished: post.publishedAt?.toISOString(), dateModified: post.updatedAt.toISOString(), inLanguage: "en-IN", keywords: post.tags.join(", "), articleSection: post.category, mainEntityOfPage: url,
         author: { "@type": post.author ? "Person" : "Organization", name: author },
         publisher: { "@id": `${base()}/#org` },
