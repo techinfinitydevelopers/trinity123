@@ -853,12 +853,12 @@ html.no-js [data-reveal]{opacity:1;transform:none}
 .pcard__body > .pcard__cat{position:static;align-self:flex-start}
 .pcard__body{padding:26px 26px 28px;display:flex;flex-direction:column;gap:12px;flex:1}
 .pcard--big .pcard__body{padding:clamp(28px,4vw,52px);justify-content:center}
-.pcard__meta{display:flex;gap:10px;font-size:13px;color:var(--muted)}
+.pcard__meta{display:flex;gap:10px;font-size:14px;line-height:1.5;color:var(--muted)}
 .pcard__body h2,.pcard__body h3{font-size:20px;font-weight:600;line-height:1.3;text-wrap:balance}
 .pcard--big .pcard__body h2{font-size:clamp(1.6rem,2.6vw,2.2rem)}
 .pcard__body h2 a,.pcard__body h3 a{color:var(--navy)}
 .pcard__body h2 a:hover,.pcard__body h3 a:hover{color:var(--primary)}
-.pcard__body > p{font-size:15px;line-height:1.75;flex:1}
+.pcard__body > p:not(.pcard__meta){font-size:15px;line-height:1.75;flex:1}
 .pcard__more{font-family:var(--font-h);font-weight:600;font-size:14px;display:inline-flex;gap:10px;align-items:center;margin-top:6px}
 .pcard__more i{transition:transform .3s}.pcard__more:hover i{transform:translateX(4px)}
 /* post */
