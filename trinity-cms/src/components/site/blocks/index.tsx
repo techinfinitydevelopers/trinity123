@@ -15,7 +15,7 @@ import { Segments, Roadmap } from "./Segments";
 
 export type RenderCtx = { settings: SettingsMap; searchParams?: Record<string, string | undefined> };
 
-function renderBlock(b: Block, ctx: RenderCtx) {
+/* `lead`: first section of a page with no hero block, so its heading is drawn as the page's <h1> (same look). */ function renderBlock(b: Block, ctx: RenderCtx, lead = false) {
   const contact = ctx.settings.contact;
   switch (b.type) {
     case "hero": return <Hero b={b} contact={contact} />;
@@ -30,7 +30,7 @@ function renderBlock(b: Block, ctx: RenderCtx) {
     case "vision": return <Vision b={b} />;
     case "segments": return <Segments b={b} />;
     case "courses": return <CoursesSection b={b} />;
-    case "about": return <About b={b} contact={contact} site={ctx.settings.site} />;
+    case "about": return <About b={b} contact={contact} site={ctx.settings.site} h1={lead} />;
     case "offer": return <Offer b={b} contact={contact} />;
     case "steps": return <Steps b={b} contact={contact} />;
     case "countries": return <Countries b={b} contact={contact} />;
@@ -41,10 +41,10 @@ function renderBlock(b: Block, ctx: RenderCtx) {
     case "journey": return <Journey b={b} />;
     case "roadmap": return <Roadmap b={b} />;
     case "videos": return <Videos b={b} />;
-    case "testimonials": return <Testimonials b={b} />;
+    case "testimonials": return <Testimonials b={b} h1={lead} />;
     case "intro": return <Intro b={b} />;
     case "featureCards": return <FeatureCards b={b} />;
-    case "services": return <Services b={b} contact={contact} />;
+    case "services": return <Services b={b} contact={contact} h1={lead} />;
     case "contact": return <Contact b={b} contact={contact} />;
     case "blogList": return <BlogList b={b} tag={ctx.searchParams?.tag} />;
     case "richText": return <RichText b={b} />;
@@ -53,6 +53,7 @@ function renderBlock(b: Block, ctx: RenderCtx) {
 }
 
 export function BlockRenderer({ blocks, ctx }: { blocks: Block[]; ctx: RenderCtx }) {
+  const hasHero = Array.isArray(blocks) && blocks.some((x) => x && (x.type === "hero" || x.type === "pageHero"));
   return (
     <>
       {(Array.isArray(blocks) ? blocks : []).map((b, i) => {
@@ -60,7 +61,7 @@ export function BlockRenderer({ blocks, ctx }: { blocks: Block[]; ctx: RenderCtx
         // blank the entire page. Skip it and keep the rest of the site rendering.
         if (!b || typeof b !== "object" || !b.type) return null;
         try {
-          return <BlockBoundary key={`${b.type}-${i}`}>{renderBlock(b, ctx)}</BlockBoundary>;
+          return <BlockBoundary key={`${b.type}-${i}`}>{renderBlock(b, ctx, i === 0 && !hasHero)}</BlockBoundary>;
         } catch (err) {
           console.error(`[block] "${b.type}" at index ${i} failed to render`, err);
           return null;

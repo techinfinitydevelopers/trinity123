@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { db } from "@/lib/db";
 import { getPageSlugs, getPublishedPostSlugs, getCountries } from "@/lib/content";
 
 /* Built per request, not at build time. The build host cannot reach the database, so the three
@@ -13,6 +14,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     getPublishedPostSlugs().catch(() => []),
     getCountries().catch(() => []),
   ]);
+  /* Each destination page's last edit date, so crawlers know which country pages changed. */
+  const stamps = await db.country.findMany({ select: { slug: true, updatedAt: true } }).catch(() => []);
+  const stamp = new Map(stamps.map((x) => [x.slug, x.updatedAt]));
   return [
     ...pages.map((p) => ({
       url: p.slug === "home" ? `${base}/` : `${base}/${p.slug}`,
@@ -24,6 +28,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // so they get the highest non-home priority.
     ...countries.map((c) => ({
       url: `${base}/destinations/${c.slug}`,
+      lastModified: stamp.get(c.slug),
       changeFrequency: "monthly" as const,
       priority: 0.9,
     })),

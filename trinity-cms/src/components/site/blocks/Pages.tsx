@@ -40,12 +40,12 @@ const initials = (name: string) => {
   return ((w[0]?.[0] ?? "") + (w.length > 1 ? w[w.length - 1][0] : "")).toUpperCase();
 };
 
-export async function Testimonials({ b }: { b: TestimonialsBlock }) {
+export async function Testimonials({ b, h1 }: { b: TestimonialsBlock; h1?: boolean }) {
   const L = (await getLabels()).common;
   return (
     <section className={b.kicker || b.title || b.lead ? "section testi" : "section testi testi--cont"}>
       <div className="container">
-        {b.kicker || b.title || b.lead ? <SectionHead kicker={b.kicker} title={b.title} lead={b.lead} center /> : null}
+        {b.kicker || b.title || b.lead ? <SectionHead kicker={b.kicker} title={b.title} lead={b.lead} center h1={h1} /> : null}
         <div className="grid grid--2">
           {b.items.map((t, i) => (
             <TestimonialCard key={i} index={i} name={t.name} course={t.course} img={t.img} text={t.text} initials={initials(t.name)} ratingLabel={L.ratingLabel} />
@@ -94,11 +94,11 @@ export function FeatureCards({ b }: { b: FeatureCardsBlock }) {
   );
 }
 
-export function Services({ b, contact }: { b: ServicesBlock; contact: ContactSettings }) {
+export function Services({ b, contact, h1 }: { b: ServicesBlock; contact: ContactSettings; h1?: boolean }) {
   return (
     <section className="section section--grey services-sec">
       <div className="container">
-        <SectionHead kicker={b.kicker} title={b.title} lead={b.lead} center />
+        <SectionHead kicker={b.kicker} title={b.title} lead={b.lead} center h1={h1} />
         <div className="grid grid--3 sgrid">
           {b.items.map((s, i) => (
             <article key={i} id={s.id} className={`${s.wide ? "scard scard--wide" : "scard"}${s.img ? " scard--shot" : ""}`} data-reveal style={d(i % 4)}>

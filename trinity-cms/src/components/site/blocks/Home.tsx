@@ -9,7 +9,7 @@ function marked(text: string) {
   return text.split(/(\[[^\]]+\])/).map((t, i) => (t.startsWith("[") && t.endsWith("]") ? <mark key={i} className="hl">{t.slice(1, -1)}</mark> : <span key={i}>{t}</span>));
 }
 
-export function About({ b, contact, site }: { b: AboutBlock; contact: ContactSettings; site: SiteSettings }) {
+export function About({ b, contact, site, h1 }: { b: AboutBlock; contact: ContactSettings; site: SiteSettings; h1?: boolean }) {
   return (
     <section className="section" id="about">
       <div className="container split">
@@ -24,7 +24,7 @@ export function About({ b, contact, site }: { b: AboutBlock; contact: ContactSet
           {b.chip ? <div className="chip chip--float"><img src={site.logo} alt="" height={30} /><span><strong>{b.chip.strong}</strong><small>{b.chip.small}</small></span></div> : null}
         </div>
         <div>
-          <SectionHead kicker={b.kicker} title={b.title} />
+          <SectionHead kicker={b.kicker} title={b.title} h1={h1} />
           {b.paragraphs.map((p, i) => <p key={i} data-reveal>{marked(p)}</p>)}
           <div className="tagcards">
             {b.tags.map((t, i) => <div key={i} className="tagcard" data-reveal style={d(i)}><span className="tagcard__ico"><i className={t.icon} /></span><strong>{t.text}</strong></div>)}

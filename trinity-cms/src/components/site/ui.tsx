@@ -76,11 +76,11 @@ export const Stars = ({ label = "5 star rating" }: { label?: string }) => (
   </span>
 );
 
-export function SectionHead({ kicker, title, lead, center, light, gold }: { kicker: string; title: string; lead?: string; center?: boolean; light?: boolean; gold?: boolean }) {
+/** `h1`: draw the heading as the page's <h1>, same look (used when a page has no hero block). */ export function SectionHead({ kicker, title, lead, center, light, gold, h1 }: { kicker: string; title: string; lead?: string; center?: boolean; light?: boolean; gold?: boolean; h1?: boolean }) {
   return (
     <div className={center ? "section-head section-head--center" : "section-head"} data-reveal>
       <p className={gold ? "kicker kicker--gold" : "kicker"}>{kicker}</p>
-      <Title text={title} className={light ? "h2 h2--light" : "h2"} />
+      <Title text={title} as={h1 ? "h1" : "h2"} className={light ? "h2 h2--light" : "h2"} />
       {lead ? <p className={light ? "lead lead--light" : "lead"}>{lead}</p> : null}
     </div>
   );

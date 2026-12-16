@@ -47,6 +47,8 @@ export default async function HomePage() {
         {/* The two student videos (the founder's video is on the About page). They sit inside the world, between its testimonials and its
             closing "Book your free counselling session" boarding pass, so the booking card is the last thing before the footer — see
             `below` in TrinityWorldHost. */}
+        {/* SEO: the 3D home has no heading of its own, so the page's one <h1> is here, visually hidden (the visible words are in the world). */}
+        <h1 style={{ position: "absolute", width: 1, height: 1, margin: -1, padding: 0, overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap", border: 0 }}>Study Abroad Consultants in Mumbai for Indian Students</h1>
         <TrinityWorldHost world={settings.world} hidden={settings.nav.hiddenDestinations} life={page?.blocks.find((x): x is LifeBlock => x.type === "life")} webinars={<BlockRenderer blocks={[homeWebinarBlock(page?.blocks)]} ctx={{ settings }} />} below={<><BlockRenderer blocks={[homeVideos]} ctx={{ settings }} /><RealStories /></>} />
       </>
     );

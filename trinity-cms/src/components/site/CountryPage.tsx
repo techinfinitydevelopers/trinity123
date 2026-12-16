@@ -15,6 +15,15 @@ type Step = { title: string; text: string };
 type Stat = { v: string; l: string };
 export type DestinationLite = { code: string; slug: string; name: string; tag: string };
 
+/* SEO: the page's <h1> reads "Study in <country> for Indian Students". A headline the owner wrote by hand in the admin (anything that is
+   not the plain "Study in …" default) is left untouched. */
+const THE = new Set(["united kingdom", "united states", "netherlands", "uae", "united arab emirates", "philippines"]);
+function countryH1(hero: string, name: string) {
+  const m = hero.trim().match(/^Study in (?:the )?(.+?)$/i);
+  if (!m || /for Indian Students/i.test(hero)) return hero;
+  const place = m[1].trim() || name;
+  return `Study in ${THE.has(place.toLowerCase()) ? "the " : ""}${place} for Indian Students`;
+}
 const P = "var(--font-h)";
 const d = (i: number, m = 4) => `${((i % m) * 0.08).toFixed(2)}s`;
 const kicker = (text: string, gold?: boolean): CSSProperties & { children?: never } => ({ color: gold ? "var(--gold)" : "var(--primary)", fontFamily: P, fontWeight: 600, fontSize: 13, letterSpacing: 2, textTransform: "uppercase", marginBottom: 14, display: "flex", alignItems: "center", gap: 10 } as CSSProperties);
@@ -74,7 +83,7 @@ export default async function CountryPage({ c, others, contact, webinars }: { c:
             <img src={flag} alt="" style={{ width: 34, height: 34, borderRadius: "50%", objectFit: "cover", border: "2px solid rgba(255,255,255,.9)" }} />
             <span style={{ color: "var(--navy)", fontFamily: P, fontWeight: 600, fontSize: 14 }}>{c.tag}</span>
           </div>
-          <h1 data-word style={{ animationDelay: ".25s", color: "var(--navy)", fontSize: "clamp(2.4rem,5vw,4.4rem)", fontWeight: 800, letterSpacing: -2, lineHeight: 1.03, textWrap: "balance" as never }}>{c.hero}</h1>
+          <h1 data-word style={{ animationDelay: ".25s", color: "var(--navy)", fontSize: "clamp(2.4rem,5vw,4.4rem)", fontWeight: 800, letterSpacing: -2, lineHeight: 1.03, textWrap: "balance" as never }}>{countryH1(c.hero, c.name)}</h1>
           {c.intro.split(/\n{2,}/).map((para, i) => (
             <p key={i} data-word style={{ animationDelay: `${0.4 + i * 0.06}s`, color: "var(--text)", marginTop: i ? 14 : 24, fontSize: 17, maxWidth: 680, lineHeight: 1.8 }}>{para}</p>
           ))}

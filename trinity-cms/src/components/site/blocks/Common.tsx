@@ -105,7 +105,7 @@ function TrackRecord({ b }: { b: StatsBlock }) {
             <div key={i} className="trk__item" data-reveal style={d(i)}>
               {s.icon ? <span className="trk__ico" aria-hidden="true"><i className={s.icon} /></span> : null}
               <div className="trk__txt">
-                <p className="trk__num"><span className="counter" data-count={s.count}>0</span>{s.suffix ? <span className="trk__suf">{s.suffix}</span> : null}</p>
+                <p className="trk__num"><span className="counter" data-count={s.count}>{Number(s.count).toLocaleString("en-IN")}</span>{s.suffix ? <span className="trk__suf">{s.suffix}</span> : null}</p>
                 <p className="trk__label">{s.label}</p>
               </div>
             </div>
@@ -124,7 +124,7 @@ export function Stats({ b }: { b: StatsBlock }) {
         {b.items.map((s, i) => (
           <div key={i} className={i % 2 ? "stat stat--dark" : "stat"} data-reveal style={d(i)}>
             <span className="stat__ring" />
-            <p className="stat__num"><span className="counter" data-count={s.count}>0</span><em>{s.suffix}</em></p>
+            <p className="stat__num"><span className="counter" data-count={s.count}>{Number(s.count).toLocaleString("en-IN")}</span><em>{s.suffix}</em></p>
             <p className="stat__label">{s.label}</p>
           </div>
         ))}
