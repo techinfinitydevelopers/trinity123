@@ -735,7 +735,7 @@ function renderStudent(c){
    ['4','','Prepare and apply','Documents, SOP/LOR and applications','Documents, SOP and LOR prepared, then university applications submitted.'],
    ['5','','Plan your finances and visa','Scholarships, loans, funds and visa','Scholarships, loans, proof of funds and visa preparation, step by step.'],
    ['6','','Get departure ready','Accommodation, insurance, forex and flights','Accommodation in '+c.city+', insurance, forex, flights and pre-departure guidance.'],
-   ['7','','Stay supported','Guidance after you arrive','Practical post-arrival guidance after you reach your destination.']];
+   ['7','','Stay supported','Settling in, support and community abroad','Practical post-arrival guidance after you reach your destination.']];
   BEATS=[
    ['Week 1','Land & settle in '+c.s,'Accommodation.','Welcome week · new friends'],
    ['Month 1','Classes, campus & community','Meet your cohort, join clubs and find your study rhythm at your university.','Study groups · clubs'],
