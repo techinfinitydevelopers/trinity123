@@ -331,7 +331,7 @@ export const DEFAULTS: SettingsMap = {
       faqButton: "Ask a counsellor",
       otherKicker: "Compare destinations", otherTitle: "Other [study destinations]",
       ctaBadge: "Free counselling", ctaTitle: "Ready to apply to [{country}]?",
-      ctaText: "42 years of experience, 1200+ partner universities and end-to-end support — from shortlisting to your first week on campus.",
+      ctaText: "42 years of legacy, 1200+ partner universities and end-to-end support — from shortlisting to your first week on campus.",
       ctaPrimary: "Book free consultation", ctaSecondary: "Chat on WhatsApp",
     },
   } satisfies LabelSettings,

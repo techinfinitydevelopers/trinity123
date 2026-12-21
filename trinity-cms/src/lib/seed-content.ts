@@ -237,7 +237,7 @@ export const testimonials: TestimonialsBlock = {
 export const stats: StatsBlock = {
   type: "stats",
   items: [
-    { count: 42, suffix: "+", label: "Years of Experience" }, { count: 39, suffix: "+", label: "Countries" },
+    { count: 42, suffix: "+", label: "Years of Legacy" }, { count: 39, suffix: "+", label: "Countries" },
     /* The hero strip and the honeycomb both say "1200+"; this one said a flat "1200", so the
        same claim appeared on one page two different ways. */
     { count: 1200, suffix: "+", label: "Universities" }, { count: 100000, suffix: "+", label: "Courses" },
@@ -310,7 +310,7 @@ const homeBlocks: Block[] = [
        resized to 312x360 WebP in `public/assets/img/hive` — the originals were ~330KB PNGs for a
        104px tile. Each sits under a navy scrim, so the label still clears 4.5:1. */
     hive: [
-      { value: "42+", label: "Years Experience", img: `${IMG}/hive/years.webp`, icon: "fas fa-user-graduate" },
+      { value: "42+", label: "Years of Legacy", img: `${IMG}/hive/years.webp`, icon: "fas fa-user-graduate" },
       { value: "50+", label: "Countries", img: `${IMG}/hive/countries.webp`, icon: "fas fa-globe" },
       { value: "1200+", label: "Universities", img: `${IMG}/hive/universities.webp`, icon: "fas fa-university" },
       { value: "1 lakh+", label: "Courses", img: `${IMG}/hive/courses.webp`, icon: "fas fa-book-open" },
@@ -451,19 +451,25 @@ const aboutBlocks: Block[] = [
   {
     type: "roadmap", kicker: "How we help", title: "Our [Process]",
     lead: "Because Every Dream Needs a Direction",
-    /* The client's ten steps (2026-11-17), from profile evaluation to pre-departure, under the heading "Our Process" (the client's wording for the section), each with an
-       illustration (public/assets/img/process/); drawn as two rows of five. */
+    /* The client's sixteen steps (2026-12-21; was ten, 2026-11-17), from profile evaluation to pre-departure, under the heading "Our Process" (the client's wording for the section), each with an
+       illustration (public/assets/img/process/); drawn as two rows of eight. */
     steps: [
+      { title: "Personalised Guidance", icon: "/assets/img/process/personalised-guidance.svg" },
       { title: "Profile Evaluation", icon: "/assets/img/process/profile-evaluation.svg" },
-      { title: "Test Preps", icon: "/assets/img/process/test-preps.svg" },
       { title: "University Shortlisting", icon: "/assets/img/process/university-shortlisting.svg" },
-      { title: "SOP & LOR Assistance", icon: "/assets/img/process/sop-lor.svg" },
+      { title: "Entrance Exam", icon: "/assets/img/process/test-preps.svg" },
+      { title: "English Language", icon: "/assets/img/process/english-language.svg" },
+      { title: "German / French Language", icon: "/assets/img/process/german-french-language.svg" },
+      { title: "SOP, LOR", icon: "/assets/img/process/sop-lor.svg" },
       { title: "University Application Support", icon: "/assets/img/process/application-support.svg" },
       { title: "Scholarship Assistance", icon: "/assets/img/process/scholarship.svg" },
-      { title: "Education Loan Guidance", icon: "/assets/img/process/education-loan.svg" },
+      { title: "Education Loan", icon: "/assets/img/process/education-loan.svg" },
       { title: "Student Visa Assistance", icon: "/assets/img/process/student-visa.svg" },
       { title: "Accommodation Assistance", icon: "/assets/img/process/accommodation.svg" },
       { title: "Pre-Departure Support", icon: "/assets/img/process/pre-departure.svg" },
+      { title: "Flight Tickets", icon: "/assets/img/process/flight-tickets.svg" },
+      { title: "Insurance", icon: "/assets/img/process/insurance.svg" },
+      { title: "Forex Services", icon: "/assets/img/process/forex.svg" },
     ],
   },
   /* Track record (client request, 2026-11-17): the About page's figures, above the Business Segments, in the reference layout (a heading over one row of plain figures).
@@ -471,7 +477,7 @@ const aboutBlocks: Block[] = [
   {
     type: "stats", kicker: "Track record", title: "Numbers that landed.",
     items: [
-      { count: 42, suffix: "+", label: "Years' experience", icon: "fas fa-award" },
+      { count: 42, suffix: "+", label: "Years of Legacy", icon: "fas fa-award" },
       { count: 50, suffix: "+", label: "Countries", icon: "fas fa-globe-americas" },
       { count: 1200, suffix: "+", label: "Universities", icon: "fas fa-university" },
       { count: 1, suffix: " lakh+", label: "Courses", icon: "fas fa-book-reader" },

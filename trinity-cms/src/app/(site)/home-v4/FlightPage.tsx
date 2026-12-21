@@ -103,7 +103,7 @@ const MARKUP = `<div id="loading">Boarding…</div>
     <div class="eyebrow" style="color:var(--gold)">Track record</div>
     <h2 class="h2">Numbers that landed.</h2>
     <div class="sg">
-      <div><b data-n="42" data-s="+">0</b><span>Years of experience</span></div>
+      <div><b data-n="42" data-s="+">0</b><span>Years of legacy</span></div>
       <div><b data-n="39" data-s="+">0</b><span>Countries</span></div>
       <div><b data-n="1200" data-s="+">0</b><span>Universities</span></div>
       <div><b data-n="100000" data-s="+">0</b><span>Courses</span></div>

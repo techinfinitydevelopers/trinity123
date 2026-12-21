@@ -2588,7 +2588,7 @@ body:not(:has(.tw-host)) section.wbc{background:linear-gradient(180deg,#eef3fb,#
 .road--icons .road__step:not(.road__step--end)::after{content:"›";position:absolute;top:50%;right:calc(-1 * (var(--cg) / 2) - 15px);margin-top:-15px;width:30px;height:30px;display:grid;place-items:center;padding-bottom:3px;border-radius:50%;background:#f0b323;color:#241a00;font:800 1.35rem/1 var(--font-h);box-shadow:0 6px 14px rgba(240,179,35,.4);z-index:2}
 /* row one → row two: dashed elbow, arrowhead into the first card of row two */
 .road--icons .road__step--turn::before{content:"";position:absolute;left:50%;top:100%;width:0;height:calc(var(--rg) / 2);margin-left:-1.5px;border-left:3px dashed #f0b323}
-.road--icons .road__step--turn::after{content:"";position:absolute;top:calc(100% + var(--rg) / 2);left:calc(50% - (var(--n) - 1) * (100% + var(--cg)));width:calc((var(--n) - 1) * (100% + var(--cg)));height:calc(var(--rg) / 2);border-top:3px dashed #f0b323;border-left:3px dashed #f0b323;border-radius:16px 0 0 0;box-sizing:border-box;background:none;box-shadow:none;margin:0;padding:0;right:auto;font-size:0}
+.road--icons .road__step--turn::after{content:"";position:absolute;top:calc(100% + var(--rg) / 2);left:calc(50% - 1.5px - (var(--n) - 1) * (100% + var(--cg)));width:calc((var(--n) - 1) * (100% + var(--cg)) + 1.5px);height:calc(var(--rg) / 2);border-top:3px dashed #f0b323;border-left:3px dashed #f0b323;border-radius:16px 0 0 0;box-sizing:border-box;background:none;box-shadow:none;margin:0;padding:0;right:auto;font-size:0}
 .road--icons .road__step--resume::before{content:"";position:absolute;top:-17px;left:50%;margin-left:-9px;width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-top:14px solid #f0b323}
 @media (max-width:1000px){
   .road--icons{--cg:26px;--rg:52px}
@@ -2612,6 +2612,17 @@ body:not(:has(.tw-host)) section.wbc{background:linear-gradient(180deg,#eef3fb,#
 .roadsec .road--icons .road__step:not(.road__step--turn):not(.road__step--resume)::before{content:none}
 .roadsec .road--icons .road__step.road__step--resume::before{right:auto;background:none;height:0;border-radius:0}
 .roadsec .road--icons .road__step.road__step--turn::before{right:auto;background:none;border-radius:0}
+/* With the old ten steps the end-of-row steps were always 5th (and the first of the next row 6th), so the numbered-path connector rule
+   (`.road__step:not(:nth-child(5n)):not(:last-child)::before`) never matched them. With sixteen steps (8 + 8) it does, and its 3px bar and
+   offsets overrode the turn stub and the arrow: a stray dot beside step 08, no stub below it, the arrow off to the corner of step 09. These
+   restate the geometry with higher specificity so the connector is right for any row length. */
+.roadsec .road--icons .road__step.road__step--turn::before{top:100%;bottom:auto;left:50%;right:auto;width:0;height:calc(var(--rg) / 2);margin:0 0 0 -1.5px;border:0;border-left:3px dashed #f0b323;border-radius:0;background:none}
+.roadsec .road--icons .road__step.road__step--resume::before{top:-17px;bottom:auto;left:50%;right:auto;width:0;height:0;margin:0 0 0 -9px;border-left:9px solid transparent;border-right:9px solid transparent;border-top:14px solid #f0b323;border-bottom:0;border-radius:0;background:none}
+/* The card outline is a 1px box-shadow ring instead of a border. A border is snapped to whole device pixels (0.8 CSS px at 125% display scaling,
+   a common Windows setting), which made the padding box narrower than the grid column and pushed the row-turn connector off the first
+   column by up to 3px. With no border the box is exactly the column and the connector lands on its centre at any scale. */
+.roadsec .road--icons .road__step{border:0;box-shadow:0 0 0 1px rgba(35,47,112,.10),0 8px 22px rgba(35,47,112,.06)}
+.roadsec .road--icons .road__step:hover{box-shadow:0 0 0 1px rgba(240,179,35,.55),0 14px 30px rgba(35,47,112,.11)}
 
 /* Our Process, slimmer (client: "cards are bulky"): less padding and height, smaller icon and type, lighter shadow; the text sits right under the icon
    instead of floating in a tall box. Same layout and arrows as above. */
