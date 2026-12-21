@@ -9,7 +9,7 @@ const C = "/contact-us";
    students (home page). */
 const VOICE = (n: number) => ({ src: `/tw/voices/voice-${n}.mp4`, poster: `/tw/voices/thumb-${n}.jpg` });
 export const aboutVideos: VideosBlock = {
-  type: "videos", kicker: "From our Founder", title: "A word from our Founder.",
+  type: "videos", kicker: "Founder\u2019s Desk", title: "A word from our Founder.",
   lead: "“Because choosing the right path for your future is a journey we believe in supporting”", leadBy: "Mrs. Melissa Antony",
   ctaLabel: "Get free counselling", ctaHref: C, items: [VOICE(2)],
 };
