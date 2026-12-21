@@ -744,7 +744,7 @@ function renderStudent(c){
   KIT=[
    ['Valid passport','At least 6 months validity, with blank pages'],
    ['Academic documents','Transcripts, certificates and mark sheets'],
-   [test+' score','Your official test report'],
+   [c.k==='uk'?'IELTS English Proficiency Score':test+' score','Your official test report'],/* Client (21/12), UK only: "UKVI" out, "IELTS English Proficiency Score" in. Local tweak to the drop-in, re-apply after an update. */
    ['SOP, LORs & CV','Reviewed until they are application-ready'],
    [S.offer,'Your admission confirmation'],
    ['Proof of funds',S.funds],
