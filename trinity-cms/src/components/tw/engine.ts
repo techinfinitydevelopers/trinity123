@@ -750,6 +750,10 @@ function renderStudent(c){
    ['Proof of funds',S.funds],
    [S.visa,'Application, biometrics and interview prep'],
    ['Insurance & travel','Health cover, tickets and accommodation proof']];
+  /* Client (21/12), UK and USA only: the visa line (UK Student visa / F-1 visa) is off the checklist, which leaves 7 items there. The list, the
+     "x / N ready" counter and the progress bar all follow KIT.length, so the other countries keep their 8. Local tweak to the drop-in, re-apply after an update. */
+  if(c.k==='uk'||c.k==='usa')KIT=KIT.filter(k=>k[0]!==S.visa);
+  {const kl=$('#klist');while(kl.children.length>KIT.length)kl.lastElementChild.remove();while(kl.children.length<KIT.length)kl.insertAdjacentHTML('beforeend','<li><span class="ck"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div><b></b><small></small></div></li>');}
   $('#kt').textContent=KIT.length;
   $$('#klist li').forEach((li,i)=>{li.querySelector('b').textContent=KIT[i][0];li.querySelector('small').textContent=KIT[i][1]});
   $$('.beat').forEach((b,i)=>{const x=BEATS[i];b.querySelector('small').textContent=x[0];b.querySelector('h3').textContent=x[1];b.querySelector('p').textContent=x[2];b.querySelector('.fact').textContent=x[3]});
@@ -795,10 +799,9 @@ function setStage(i,force){
   ltl.to('#life .lwrap',{opacity:0,y:-60,duration:.4},3.75);
   gsap.fromTo('#life .lwrap',{opacity:0,y:60},{opacity:1,y:0,ease:'none',scrollTrigger:{trigger:'#life',start:'top 90%',end:'top 30%',scrub:.6}});
   // 3) kit checklist
-  const li=gsap.utils.toArray('#klist li');
   ScrollTrigger.create({trigger:'#kit',start:'top top',end:()=>'+='+innerHeight*3,pin:true,scrub:true,anticipatePin:1,invalidateOnRefresh:true,
-    onUpdate:s=>{const p=s.progress,n=Math.min(8,Math.floor(p/.88*8.999));
-      li.forEach((e,i)=>e.classList.toggle('on',i<n));$('#kn').textContent=n;$('#kbar').style.transform=`scaleX(${n/8})`;$('#kcta').classList.toggle('on',n>=8);
+    onUpdate:s=>{const li=gsap.utils.toArray('#klist li'),N=li.length||8,p=s.progress,n=Math.min(N,Math.floor(p/.88*(N+.999)));/* the list length changes per country (7 for UK/USA, 8 otherwise), so it is read live */
+      li.forEach((e,i)=>e.classList.toggle('on',i<n));$('#kn').textContent=n;$('#kbar').style.transform=`scaleX(${n/N})`;$('#kcta').classList.toggle('on',n>=N);
       gsap.set('.kwrap',{opacity:p>.94?1-(p-.94)/.06:1,y:p>.94?-(p-.94)*500:0});}});
   gsap.fromTo('#kit .kwrap',{opacity:0,y:60},{opacity:1,y:0,ease:'none',scrollTrigger:{trigger:'#kit',start:'top 90%',end:'top 30%',scrub:.6}});
 })();
