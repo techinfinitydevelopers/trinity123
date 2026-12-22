@@ -94,7 +94,7 @@ export function WebinarCarousel({ b }: { b: WebinarBlock }) {
               {/* Only an upcoming webinar has its own page; a finished one points to its recap on the Webinars & Events page. */}
               {n === null || n >= 0
                 ? <Link className="wbc__btn wbc__btn--ghost" href={`/webinars/${webinarSlug(w)}`}>More Info</Link>
-                : b.moreHref ? <Link className="wbc__btn wbc__btn--ghost" href={b.moreHref}>View recap</Link> : null}
+                : b.moreHref ? <Link className="wbc__btn wbc__btn--ghost" href={b.moreHref}>View highlights</Link> : null}
               {upcoming ? <Link className="wbc__btn wbc__btn--solid" href={registerHref}>Register Now <i className="fas fa-arrow-right" aria-hidden="true" /></Link> : null}
             </div>
           </div>
